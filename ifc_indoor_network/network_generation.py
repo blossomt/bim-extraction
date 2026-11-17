@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections import Counter
+from types import SimpleNamespace
 
 import geopandas as gpd
 import numpy as np
@@ -154,15 +155,19 @@ def prune_corner_spurs(geom, poly: Polygon, factor: float, max_half_width: float
         edges = [e for i, e in enumerate(edges) if i not in drop]
 
 
-def _corridor_centreline(poly: Polygon, cfg):
-    """Centreline of the region's parts at least CORRIDOR_MIN_CLEAR_WIDTH_M wide, one path per corridor axis."""
+def _corridor_centreline(poly: Polygon, cfg, parallel_offset: float | None = None):
+    """Centreline of the region's parts at least CORRIDOR_MIN_CLEAR_WIDTH_M wide, one path per corridor axis.
+
+    `parallel_offset` overrides heuristics.CORRIDOR_PARALLEL_OFFSET_M (0 disables the parallel-leaf pass, which is
+    quadratic in the number of leaves and too slow on a whole-site polygon)."""
+    offset = heuristics.CORRIDOR_PARALLEL_OFFSET_M if parallel_offset is None else parallel_offset
     pieces = [pygeoops.centerline(part, densify_distance=heuristics.CORRIDOR_DENSIFY_M, min_branch_length=heuristics.CORRIDOR_MIN_BRANCH_M,
                                   simplifytolerance=heuristics.CORRIDOR_SIMPLIFY_M)
               for part in shapely.get_parts(open_polygon(poly, cfg.CORRIDOR_MIN_CLEAR_WIDTH_M))]
     pieces = [p for p in pieces if p is not None and not p.is_empty]
     lines = collapse_obstacle_loops(pieces, poly, heuristics.CORRIDOR_LOOP_MAX_AREA_M2) if pieces else None
-    if lines is not None and heuristics.CORRIDOR_PARALLEL_OFFSET_M > 0:
-        lines = drop_parallel_leaves(lines, heuristics.CORRIDOR_PARALLEL_OFFSET_M)
+    if lines is not None and offset > 0:
+        lines = drop_parallel_leaves(lines, offset)
     if lines is None:
         return None
     return prune_corner_spurs(lines, poly, heuristics.CORRIDOR_SPUR_HALF_WIDTH_FACTOR, heuristics.CORRIDOR_SPUR_MAX_HALF_WIDTH_M)
@@ -262,6 +267,42 @@ def build_network(components: gpd.GeoDataFrame, door_cuts: gpd.GeoDataFrame, cfg
     summary = _network_summary(region_rows, room_rows, centrelines, door_rows, split_log, round(time.time() - t0, 2), cfg)
     return {"regions": gp.gdf(region_rows), "room_nodes": gp.gdf(room_rows), "centrelines": centrelines,
             "doors": gp.gdf(door_rows), "walkable": walkable, "summary": summary}
+
+
+def build_site_network(components: gpd.GeoDataFrame, cfg) -> dict:
+    """Site-plan mode: a pygeoops centreline through every walkable component (no door split, rooms or connectors).
+
+    Reuses _corridor_centreline with cfg.SITE_MIN_CLEAR_WIDTH_M. Components are per Z band, so stacked surfaces get separate centrelines.
+    """
+    t0 = time.time()
+    site_cfg = SimpleNamespace(CORRIDOR_MIN_CLEAR_WIDTH_M=cfg.SITE_MIN_CLEAR_WIDTH_M)
+    region_rows, centreline_rows = [], []
+    for i, (cid, band, poly) in enumerate(zip(components.get("component_id", []), components.get("band", []), components.geometry)):
+        rid = f"R{i:03d}"
+        row = {"region_id": rid, "component_id": cid, "band": band, "kind": "corridor", "area_m2": round(poly.area, 3),
+               "holes": len(poly.interiors), "status": "ok", "geometry": poly}
+        try:
+            groups = connected_groups(_line_parts(_corridor_centreline(poly, site_cfg, parallel_offset=0)))
+        except Exception as e:  # report and continue; never substitute another algorithm
+            groups, row["status"], row["error"] = [], "failed", f"{type(e).__name__}: {e}"
+        if not groups and row["status"] == "ok":
+            row["status"] = "empty"
+        elif len(groups) > 1:
+            row["status"] = "fragmented"
+        for k, g in enumerate(groups):
+            centreline_rows.append({"centreline_id": f"{rid}.C{k}", "region_id": rid, "band": band,
+                                    "length_m": round(g.length, 3), "segments": len(g.geoms), "geometry": g})
+        region_rows.append(row)
+    centrelines = gp.gdf(centreline_rows)
+    return {"regions": gp.gdf(region_rows), "centrelines": centrelines, "summary": {
+        "pygeoops_version": pygeoops.__version__, "min_clear_width": cfg.SITE_MIN_CLEAR_WIDTH_M, "runtime_s": round(time.time() - t0, 2),
+        "components": len(region_rows), "area_m2": round(sum(r["area_m2"] for r in region_rows), 3),
+        "status": dict(Counter(r["status"] for r in region_rows)),
+        "centreline_components": len(centrelines),
+        "centreline_length_m": round(float(centrelines["length_m"].sum()), 3) if len(centrelines) else 0.0,
+        "failed_or_empty": [{k: r.get(k) for k in ("region_id", "component_id", "area_m2", "status", "error")}
+                            for r in region_rows if r["status"] in ("failed", "empty")],
+    }}
 
 
 def label_regions(regions: gpd.GeoDataFrame, spaces: gpd.GeoDataFrame, space_records: list[dict],

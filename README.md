@@ -10,7 +10,7 @@ Think of a floor plan with walls and columns shaded in, and doorways left open. 
 
 1. **Choose the storey and analysis height.** Use the storey's world-placement Z plus 1 m by default.
 2. **Find obstacles.** Include **every wall** on the storey, whatever its height, plus curtain walls and columns whose mesh Z range spans the analysis height. Project their geometry onto the XY plane.
-3. **Estimate the floor boundary.** Combine the area enclosed by those elements with slabs classified as `FLOOR` or `BASESLAB`.
+3. **Estimate the floor boundary.** Combine the area enclosed by those elements with slabs classified as `FLOOR`, `BASESLAB` or `NOTDEFINED` (`FLOOR_SLAB_PREDEFINED_TYPES` in `heuristics.py`).
 4. **Leave door passages open.** Cut eligible door openings from their related host, then subtract the remaining obstacles from the floor boundary. Remove small or very thin leftover pieces.
 
 **The Z check is a height filter, not a horizontal section cut.** Included elements are projected in full. Walls are meshed without opening subtraction, then only eligible door passages are cut back in. A horizontal slice could also open windows with low sills, incorrectly treating them as routes. Floor slabs are not height-filtered.
@@ -54,7 +54,7 @@ Here, **footprint** means an element's plan projection; **analysis footprint** m
 |---|---|
 | **Semantic extraction** | Resolve storey membership upwards through containment, aggregation, nesting, voiding and filling relationships; retain the traversed path. Extract walls, slabs, spaces, doors, openings, stairs, stair flights, configured obstacles and lift candidates. Preserve IDs, labels, selected properties and relationship references. Wall classification uses `Pset_WallCommon.IsExternal`; absent values remain `unknown`. |
 | **Plan geometry** | IfcOpenShell applies nested placements and outputs meshes in world coordinates, in metres. Union projected mesh triangles into XY footprints; repair invalid polygonal geometry where needed. Curtain-wall parts contribute footprints when they span walking height. This is a **projection**, not a horizontal section. |
-| **Analysis footprint** | Union walls (at any height, see above), plus curtain walls and columns spanning walking height; apply envelope closing and fill their outer rings. Union this with footprints of slabs classified `FLOOR` or `BASESLAB`. Use either source alone if necessary; if neither is available, report the footprint as unavailable. `IfcSpace` footprints are comparison/display data, not the analysis boundary. |
+| **Analysis footprint** | Union walls (at any height, see above), plus curtain walls and columns spanning walking height; apply envelope closing and fill their outer rings. Union this with footprints of slabs classified `FLOOR`, `BASESLAB` or `NOTDEFINED` (the D24026 building slabs are all `NOTDEFINED`; a `NOTDEFINED` roof or canopy slab on the storey would also count). Use either source alone if necessary; if neither is available, report the footprint as unavailable. `IfcSpace` footprints are comparison/display data, not the analysis boundary. |
 | **Walkable area** | Subtract walls and configured obstacles from the analysis footprint after applying door cuts. Each cut affects **only its explicitly related host**; it does not clear overlapping obstacles. Remove small and thin polygon components, logging the removals. |
 | **Door cuts** | Use an `IfcDoor` filling an `IfcOpeningElement` via `IfcRelFillsElement`, with its host established by `IfcRelVoidsElement`; the opening must span walking height, unless `WALLS_BLOCK_AT_ANY_HEIGHT` is on (the default), in which case any height is accepted. A fixed exception uses the door footprint when the door is aggregated in an `IfcCurtainWall`. Window-filled and unfilled openings never create passages. |
 | **Network regions** | Remove door-cut polygons from the walkable area to separate regions. Classify a region as `room` when area / minimum-rotated-rectangle area ≥ 0.85 and rectangle aspect ratio ≤ 3; otherwise classify it as `corridor`. These are **geometric classes**, not IFC space-use classifications. |
@@ -118,6 +118,17 @@ python -m pytest -q
 Storey names match exactly first, then case-insensitively; use `--storey-id <GlobalId>` if a name is ambiguous.
 
 The examples assume the sample is in `ifc_indoor_network/data/`; replace the path for another model. Use `--output-dir <directory>` to keep runs separate. Settings you may want to change for another model (target storey, obstacle classes, lift naming, walking height, clear width, room rule, gap closing, minimum area, 3D categories) are in [config.py](ifc_indoor_network/config.py), each with a note on when to change it. Tuned internals (corridor shaping, geometry tolerances, snap limits, Revit specifics) are hard-coded in [heuristics.py](ifc_indoor_network/heuristics.py) and are not meant to be edited per model. Only `--storey`, `--storey-id` and `--output-dir` override settings on the command line. Run `python main.py --help` for the CLI reference.
+
+### Site-plan and combined modes
+
+```bash
+cd ifc_indoor_network
+python main.py --mode site --ifc "data/D24026_AR_SITE_BMC73.ifc.bin.ifc" --output-dir output/site
+python main.py --mode combine --output-dir output/combined
+```
+
+- `--mode site` processes a precinct site-plan model as a whole (no storey, so `--storey*` and `--list-storeys` are rejected). Walkable elements come from `SITE_ELEMENT_RULES` in `config.py`: every `IfcRamp` and `IfcCivilElement` labelled `FOOTPATH` (in `PredefinedType` or `ObjectType`) by default; `IfcSlab` is not selected. Footprints are projected in full XY, grouped into Z bands (stacked surfaces are never merged; overlaps are reported), simplified to a rough routing polygon (small holes filled), and a pygeoops centreline is drawn through each component. Writes `site_plan.html`, `site_plan_3d.html` (unless `--no-3d`), `summary.json` and `inventory.json`. Excluded elements and the reason are listed in `summary.json`.
+- `--mode combine` overlays the site network and one storey per building on one map, `combined_plan.html`. The models and storeys come from `COMBINE_SITE_IFC` and `COMBINE_BUILDINGS` in `config.py` (`--ifc` and the storey flags are rejected). The models must share one local XY frame; nothing is transformed and Z is not used. Each source is its own layer group, and ids are prefixed with the source. **No links between site and building networks are created yet**, so the combined map is not a routable graph. There is no 3D view in this mode. Three 170-190 MB building files are loaded one at a time, so a run takes minutes.
 
 ## Outputs
 

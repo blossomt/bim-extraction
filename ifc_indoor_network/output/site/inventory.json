@@ -1,0 +1,798 @@
+{
+  "schema": "IFC4",
+  "length_unit": {
+    "name": "MILLIMETRE",
+    "entity": "IfcSIUnit",
+    "scale_to_metre": 0.001
+  },
+  "georeferencing": {
+    "sites": [
+      {
+        "global_id": "20FpTZCqJy2vhVJYtjuIce",
+        "name": "Site",
+        "ref_latitude_dms": [
+          1,
+          17,
+          0,
+          0
+        ],
+        "ref_longitude_dms": [
+          103,
+          51,
+          0,
+          0
+        ],
+        "ref_elevation": 5000.0
+      }
+    ],
+    "ifc_map_conversion_count": 0
+  },
+  "buildings": [
+    {
+      "global_id": "00tMo7QcxqWdIGvc4sMN2A",
+      "name": "Building",
+      "long_name": null
+    }
+  ],
+  "storeys": [
+    {
+      "global_id": "25DWpxStfF084H4rj8kHxu",
+      "name": "SITE-LOWEST PLATFORM LVL",
+      "long_name": null,
+      "elevation_raw": 0.0,
+      "elevation_m": 0.0,
+      "placement_z_m": 5.0,
+      "building": "Building",
+      "element_counts": {
+        "IfcWall": {
+          "direct": 9
+        },
+        "IfcSlab": {
+          "direct": 257
+        },
+        "IfcSpace": {
+          "direct": 28
+        },
+        "IfcStair": {
+          "indirect": 2
+        },
+        "IfcStairFlight": {
+          "direct": 5
+        },
+        "IfcOpeningElement": {
+          "indirect": 4
+        },
+        "IfcRamp": {
+          "direct": 50
+        },
+        "IfcCivilElement": {
+          "direct": 58
+        }
+      }
+    },
+    {
+      "global_id": "3kcg2GARb6MPDgQq0UQsqg",
+      "name": "SITE-HIGHEST PLATFORM LVL",
+      "long_name": null,
+      "elevation_raw": 2350.0,
+      "elevation_m": 2.35,
+      "placement_z_m": 7.3500000000000005,
+      "building": "Building",
+      "element_counts": {
+        "IfcWall": {
+          "direct": 12
+        },
+        "IfcSlab": {
+          "direct": 41
+        },
+        "IfcSpace": {
+          "direct": 214
+        },
+        "IfcStair": {
+          "indirect": 6,
+          "direct": 1
+        },
+        "IfcStairFlight": {
+          "direct": 6
+        },
+        "IfcRamp": {
+          "direct": 54
+        },
+        "IfcCivilElement": {
+          "direct": 239
+        }
+      }
+    }
+  ],
+  "entity_counts": {
+    "IfcWall": 21,
+    "IfcWallStandardCase": 0,
+    "IfcSlab": 298,
+    "IfcSpace": 242,
+    "IfcDoor": 0,
+    "IfcStair": 9,
+    "IfcStairFlight": 11,
+    "IfcTransportElement": 0,
+    "IfcOpeningElement": 4,
+    "IfcRamp": 104,
+    "IfcCivilElement": 297
+  },
+  "unassigned_element_counts": {},
+  "relationship_counts": {
+    "IfcRelContainedInSpatialStructure": 3,
+    "IfcRelReferencedInSpatialStructure": 0,
+    "IfcRelAggregates": 58,
+    "IfcRelVoidsElement": 4,
+    "IfcRelFillsElement": 0,
+    "IfcRelSpaceBoundary": 0,
+    "IfcRelConnectsPathElements": 0
+  },
+  "containment_by_structure_type": {
+    "IfcSite": {
+      "relations": 1,
+      "elements": 32
+    },
+    "IfcBuildingStorey": {
+      "relations": 2,
+      "elements": 2202
+    }
+  },
+  "membership_paths": {
+    "contained_in>IfcBuildingStorey": 2202,
+    "aggregated_by>IfcShadingDevice>contained_in>IfcBuildingStorey": 1224,
+    "aggregated_by>IfcBuildingStorey": 242,
+    "UNASSIGNED[contained_in>IfcSite]": 32,
+    "aggregated_by>IfcStairFlight>contained_in>IfcBuildingStorey": 9,
+    "voids>IfcSlab>contained_in>IfcBuildingStorey": 4
+  },
+  "unassigned": {
+    "count": 32,
+    "by_entity": {
+      "IfcGeographicElement": 32
+    },
+    "by_stop_reason": {
+      "IfcSite:Site": 32
+    },
+    "examples": [
+      {
+        "global_id": "1hJKqydIHFbfFxk1ZrzKGg",
+        "entity": "IfcGeographicElement",
+        "name": "BUKIT MERAH C73 PART 1-SITE BOUNDARY",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "1fJI$y1xX1hB95Lq7L0rcS",
+        "entity": "IfcGeographicElement",
+        "name": "BUKIT MERAH C73-SITE BOUNDARY",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0u5kLokyRA76SqLKm5RORj",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN VERGE AREA PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "11tInK4LtzdDpY45ivf42i",
+        "entity": "IfcGeographicElement",
+        "name": "REPLACEMENT OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0Ux$AJ$t$sECv$_mo8ISzB",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0o9M2do9jTaQJ8jyKQVXW5",
+        "entity": "IfcGeographicElement",
+        "name": "1.0 METER PLANTING HEDGES PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0OWHJJHhmg37cneOWqG_4S",
+        "entity": "IfcGeographicElement",
+        "name": "1.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "29GRZemYkSvf$IfXvLcZLK",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3pV_PqzA9Kz_CWPvZ5mztt",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "1lks2vJP8nGv_th9U8UfQ9",
+        "entity": "IfcGeographicElement",
+        "name": "REPLACEMENT OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "2zE1eT1Cr8HwYRA04TWXQM",
+        "entity": "IfcGeographicElement",
+        "name": "REPLACEMENT OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "2PyyhUBbLKd03PQ_T88lUs",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0gValb3yH_zdjdwlpLFJwi",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0jU9ZZZlA5j9nBTvnEq8jx",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3wLB8$GvsqPAhXLYuKGlaD",
+        "entity": "IfcGeographicElement",
+        "name": "1.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "18usMJHdpkRLXHARstJftQ",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0CPH41FkGqvPA9AKijnqCR",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN VERGE AREA PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "2PhqjGx9MSP8t9Qg25QY4q",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3aTmuqN3N9qPEqH9QEeqqa",
+        "entity": "IfcGeographicElement",
+        "name": "REPLACEMENT OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "1hfL8GkCwXJAB5$5eaV7RO",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0yNOztlVEmJETD0BiKlIDK",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "1x3B8TDb7LIyaz0zdKWYhD",
+        "entity": "IfcGeographicElement",
+        "name": "2.0 METER GREEN VERGE ALONG SERVICE ROAD PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3JRf9UM0_rNsGpgrGsb$JA",
+        "entity": "IfcGeographicElement",
+        "name": "REPLACEMENT 2.0 METER GREEN VERGE PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "2uVlpfc4OG6SfhtGrQHgxJ",
+        "entity": "IfcGeographicElement",
+        "name": "SITE TOPOGRAPHY",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3Z8jgrO20ah6XMXIuHV27l",
+        "entity": "IfcGeographicElement",
+        "name": "3.0 METER GREEN BUFFER C73 P2",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3y$D9_4SpuzsGVydObo6R7",
+        "entity": "IfcGeographicElement",
+        "name": "5.0 METER GREEN BUFFER C73 P1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3OasOoBz_GGyxDMeEz0iMY",
+        "entity": "IfcGeographicElement",
+        "name": "5.0 METER GREEN BUFFER C73 P2",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0EHiC8PXFaRpYq206kFiOY",
+        "entity": "IfcGeographicElement",
+        "name": "3.0 METER GREEN BUFFER C73 P2",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "23Sxg5tTa5qS6_2vn6z8v9",
+        "entity": "IfcGeographicElement",
+        "name": "3.0 METER GREEN BUFFER C73 P2",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "3zBrAD3_fFCX3GEyj2a2VH",
+        "entity": "IfcGeographicElement",
+        "name": "3.0 METER GREEN BUFFER C73 P1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "2UUdbD5tDbttR6dKF3Gt91",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      },
+      {
+        "global_id": "0Meut9u0DKUJ9xYU_f8UGL",
+        "entity": "IfcGeographicElement",
+        "name": "LOSS OF GREEN BUFFER PART 1",
+        "storey_global_id": null,
+        "storey_name": null,
+        "path": [
+          "contained_in:IfcSite:Site"
+        ],
+        "stopped_at": "IfcSite:Site",
+        "referenced_storeys": []
+      }
+    ]
+  },
+  "wall_is_external": {
+    "None": 21
+  },
+  "labels": {
+    "IfcWall": {
+      "count": 21,
+      "predefined_types": {
+        "PredefinedType=NOTDEFINED": 12,
+        "PredefinedType=PARAPET": 9
+      },
+      "object_types_top": {
+        "None": 21
+      },
+      "distinct_object_types": 1,
+      "type_objects_top": {
+        "IfcWallType:HDB-Cast In-Situ Wall 250": 4,
+        "IfcWallType:HDB-Cast In-Situ Wall 500": 4,
+        "IfcWallType:Reinforced Concrete - Structural 100": 2,
+        "IfcWallType:Reinforced Concrete - Structural 50": 2,
+        "IfcWallType:Soil": 2,
+        "IfcWallType:HDB-Precision Blockwall 200": 1,
+        "IfcWallType:01_HDB-RC Structural_100 100": 1,
+        "IfcWallType:HDB-Cast In-Situ Wall 200": 1,
+        "IfcWallType:Concrete 200": 1,
+        "IfcWallType:Reinforced Concrete - Structural": 1,
+        "IfcWallType:HDB-AC Slab 600": 1,
+        "IfcWallType:Concrete": 1
+      },
+      "property_sets": {
+        "SGPset_Wall": 21,
+        "Pset_WallCommon": 12,
+        "SGPset_WallDimension": 9
+      }
+    },
+    "IfcWallStandardCase": {
+      "count": 0,
+      "predefined_types": {},
+      "object_types_top": {},
+      "distinct_object_types": 0,
+      "type_objects_top": {},
+      "property_sets": {}
+    },
+    "IfcSlab": {
+      "count": 298,
+      "predefined_types": {
+        "PredefinedType=NOTDEFINED": 298
+      },
+      "object_types_top": {
+        "None": 298
+      },
+      "distinct_object_types": 1,
+      "type_objects_top": {
+        "IfcSlabType:HDB-AC Slab": 94,
+        "IfcSlabType:HDB-Typical Common Area Slab": 84,
+        "IfcSlabType:HDB-AC Slab 380": 31,
+        "IfcSlabType:Concrete 100 x 100": 14,
+        "IfcSlabType:01_HDB-RC Structural_100 100": 14,
+        "IfcSlabType:HDB-Typical Common Area 200+50 Slab 250": 11,
+        "IfcSlabType:HDB-Typical Common Area Slab 250": 10,
+        "IfcSlabType:01_HDB-Precast Slab w screed_250 250": 10,
+        "IfcSlabType:Reinforced Concrete - Structural 100 x 100": 5,
+        "IfcSlabType:Concrete 150": 5,
+        "IfcSlabType:HDB-AC Slab 150": 3,
+        "IfcSlabType:Concrete 200": 3,
+        "IfcSlabType:HDB-Cast In-Situ Wall Polygonal": 2,
+        "IfcSlabType:Stone - Finish 150": 2,
+        "IfcSlabType:HDB-AC Slab 170": 2
+      },
+      "property_sets": {
+        "SGPset_Slab": 298,
+        "SGPset_SlabDimension": 98,
+        "Pset_ManufacturerTypeInformation": 1
+      }
+    },
+    "IfcSpace": {
+      "count": 242,
+      "predefined_types": {
+        "PredefinedType=USERDEFINED": 122,
+        "PredefinedType=NOTDEFINED": 119,
+        "PredefinedType=INTERNAL": 1
+      },
+      "object_types_top": {
+        "None": 120,
+        "ACCESSIBLEROUTE": 72,
+        "AREA_LANDSCAPE": 26,
+        "AREA_GFA": 24
+      },
+      "distinct_object_types": 4,
+      "type_objects_top": {
+        "IfcSpaceType:Circulation Spaces": 148,
+        "IfcSpaceType:GFA": 30,
+        "IfcSpaceType:Tile - Floor (1)": 27,
+        "IfcSpaceType:Open spaces and open-sided spaces": 26,
+        "IfcSpaceType:Commuter facilities": 7,
+        "IfcSpaceType:M&E Spaces": 3,
+        "IfcSpaceType:Resting, care, hygiene spaces (for spaces without WC)": 1
+      },
+      "property_sets": {
+        "SGPset_SpaceDimension": 240,
+        "SGPset_Space": 217,
+        "SGPset_SpaceArea_GFA": 24,
+        "ARCH | REGULATORY REQUIREMENTS": 23,
+        "SGPset_Material": 1
+      }
+    },
+    "IfcDoor": {
+      "count": 0,
+      "predefined_types": {},
+      "object_types_top": {},
+      "distinct_object_types": 0,
+      "type_objects_top": {},
+      "property_sets": {}
+    },
+    "IfcStair": {
+      "count": 9,
+      "predefined_types": {
+        "PredefinedType=STRAIGHT_RUN_STAIR": 7,
+        "PredefinedType=NOTDEFINED": 2
+      },
+      "object_types_top": {
+        "None": 9
+      },
+      "distinct_object_types": 1,
+      "type_objects_top": {
+        "IfcStairType:IfcStair": 8,
+        "IfcStairType:Concrete 600": 1
+      },
+      "property_sets": {
+        "SGPset_Stair": 7
+      }
+    },
+    "IfcStairFlight": {
+      "count": 11,
+      "predefined_types": {
+        "PredefinedType=STRAIGHT": 11
+      },
+      "object_types_top": {
+        "None": 11
+      },
+      "distinct_object_types": 1,
+      "type_objects_top": {
+        "IfcStairFlightType:Stair Type": 7,
+        "IfcStairFlightType:Concrete": 4
+      },
+      "property_sets": {
+        "SGPset_Material": 11,
+        "SGPset_Stair": 11,
+        "Pset_StairFlightCommon": 11
+      }
+    },
+    "IfcTransportElement": {
+      "count": 0,
+      "predefined_types": {},
+      "object_types_top": {},
+      "distinct_object_types": 0,
+      "type_objects_top": {},
+      "property_sets": {}
+    },
+    "IfcOpeningElement": {
+      "count": 4,
+      "predefined_types": {
+        "PredefinedType=NOTDEFINED": 4
+      },
+      "object_types_top": {
+        "None": 4
+      },
+      "distinct_object_types": 1,
+      "type_objects_top": {
+        "None": 4
+      },
+      "property_sets": {
+        "ARCH | REGULATORY REQUIREMENTS": 4,
+        "STR | CORE INFORMATION": 4,
+        "ARCH | BIMx OUTPUT PROPERTIES": 4,
+        "MANUFACTURING": 4,
+        "PRODUCT DESCRIPTION (Expression)": 4,
+        "SGPset_OpeningElement": 4,
+        "Pset_OpeningElementCommon": 4
+      }
+    },
+    "IfcRamp": {
+      "count": 104,
+      "predefined_types": {
+        "PredefinedType=STRAIGHT_RUN_RAMP": 59,
+        "PredefinedType=NOTDEFINED": 30,
+        "PredefinedType=USERDEFINED": 15
+      },
+      "object_types_top": {
+        "None": 89,
+        "CURVEDRAMP": 15
+      },
+      "distinct_object_types": 2,
+      "type_objects_top": {
+        "IfcRampType:Stone - Finish": 40,
+        "IfcRampType:HDB-Typical Common Area Slab": 27,
+        "IfcRampType:Soil": 20,
+        "IfcRampType:Straight Ramp 27": 10,
+        "IfcRampType:HDB-Precast Concrete Wall": 6,
+        "IfcRampType:HDB-Reinforced Concrete - Prefab": 1
+      },
+      "property_sets": {
+        "SGPset_Material": 104,
+        "SGPset_Ramp": 104,
+        "SGPset_RampDimension": 83,
+        "Pset_ManufacturerOccurrence": 10,
+        "Pset_ManufacturerTypeInformation": 10
+      }
+    },
+    "IfcCivilElement": {
+      "count": 297,
+      "predefined_types": {
+        "None": 297
+      },
+      "object_types_top": {
+        "INTERNALDRAIN": 135,
+        "FOOTPATH": 131,
+        "DRIVEWAY": 22,
+        "FIREENGINEACCESSWAY": 9
+      },
+      "distinct_object_types": 4,
+      "type_objects_top": {
+        "IfcCivilElementType:Concrete": 125,
+        "IfcCivilElementType:Stone - Finish 250": 63,
+        "IfcCivilElementType:Concrete 200": 29,
+        "IfcCivilElementType:Concrete 150": 26,
+        "IfcCivilElementType:HDB-Typical Common Area 200+50 Slab 250": 20,
+        "IfcCivilElementType:02_HDB_RC DRAIN LA 350 x 300": 9,
+        "IfcCivilElementType:Soil": 9,
+        "IfcCivilElementType:HDB-Typical Common Area Slab": 5,
+        "IfcCivilElementType:Stone - Finish 350": 3,
+        "IfcCivilElementType:Concrete 600": 3,
+        "IfcCivilElementType:HDB-Typical Common Area 250+50 Slab 300": 1,
+        "IfcCivilElementType:02_HDB_RC DRAIN LA 425 x 600": 1,
+        "IfcCivilElementType:Concrete 75": 1,
+        "IfcCivilElementType:Stone - Finish": 1,
+        "IfcCivilElementType:Concrete 700": 1
+      },
+      "property_sets": {
+        "SGPset_Material": 292,
+        "SGPset_CivilElementDimension": 186,
+        "SGPset_CivilElement": 157
+      }
+    }
+  },
+  "lifts": {
+    "explicit_transport_elements": [],
+    "label_candidates": [],
+    "label_candidates_by_object_type": {},
+    "note": "Label candidates are matched on name text only and are not confirmed lifts."
+  },
+  "ifc_path": "data\\D24026_AR_SITE_BMC73.ifc.bin.ifc",
+  "selection": {
+    "mode": "site",
+    "scope": "whole model; no storey selected"
+  }
+}

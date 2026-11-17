@@ -173,3 +173,35 @@ def test_corridor_failure_is_reported(monkeypatch):
     failed = result["summary"]["corridors_failed_or_empty"]
     assert failed[0]["status"] == "failed" and "bad geometry" in failed[0]["error"]
     assert len(result["centrelines"]) == 0
+
+
+# --- Phase 13: site-plan network ---------------------------------------------------------------
+
+def _site_components(*boxes):
+    import geometry_processing as gp
+    from shapely.geometry import box
+    return gp.gdf([{"component_id": f"B{i}.W000", "band": f"B{i}", "geometry": box(*b)} for i, b in enumerate(boxes)])
+
+
+def test_site_network_centreline_per_band_and_no_rooms():
+    out = ng.build_site_network(_site_components((0, 0, 30, 3), (10, -5, 12, 8)), config)
+    assert set(out["regions"]["kind"]) == {"corridor"}  # no room classification in site mode
+    assert set(out["centrelines"]["band"]) == {"B0", "B1"}  # stacked surfaces are never merged
+    assert out["summary"]["status"] == {"ok": 2}
+    long_path = out["centrelines"][out["centrelines"]["band"] == "B0"]["length_m"].sum()
+    assert 20 < long_path <= 30
+
+
+def test_site_network_respects_min_clear_width(monkeypatch):
+    monkeypatch.setattr(config, "SITE_MIN_CLEAR_WIDTH_M", 2.0)
+    out = ng.build_site_network(_site_components((0, 0, 30, 1.2)), config)  # 1.2 m wide path < 2.0 m
+    assert out["summary"]["status"] == {"empty": 1} and out["summary"]["centreline_components"] == 0
+
+
+def test_site_network_failure_is_reported(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setattr(ng.pygeoops, "centerline", boom)
+    out = ng.build_site_network(_site_components((0, 0, 30, 3)), config)
+    assert out["summary"]["status"] == {"failed": 1}
+    assert "boom" in out["summary"]["failed_or_empty"][0]["error"]

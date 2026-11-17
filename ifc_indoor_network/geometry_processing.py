@@ -282,6 +282,96 @@ def _components_frame(geom) -> gpd.GeoDataFrame:
                 for i, p in enumerate(parts)])
 
 
+def rough_polygon(geom, min_hole_area: float, simplify_m: float) -> Polygon | MultiPolygon:
+    """Routing-grade polygon: fill holes under `min_hole_area` m2 and simplify the boundary by `simplify_m`."""
+    parts = [Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area >= min_hole_area])
+             for p in shapely.get_parts(polygonal_part(geom))]
+    if not parts:
+        return Polygon()
+    rough = polygonal_part(shapely.union_all([p.simplify(simplify_m, preserve_topology=True) for p in parts]))
+    return rough if not rough.is_empty else geom
+
+
+def _z_bands(rows: list[dict], band_m: float) -> list[int]:
+    """Band index per row: rows sorted by z_min start a new band when z_min exceeds the band's first z_min by band_m."""
+    order = sorted(range(len(rows)), key=lambda i: rows[i]["z_min_m"])
+    band_of, band, start = {}, -1, None
+    for i in order:
+        if start is None or rows[i]["z_min_m"] - start > band_m:
+            band, start = band + 1, rows[i]["z_min_m"]
+        band_of[i] = band
+    return [band_of[i] for i in range(len(rows))]
+
+
+def extract_site_geometry(model: ifcopenshell.file, extracted: dict, cfg) -> dict:
+    """Site-plan mode: full XY projection (no walking-height cut) of the included elements, unioned per Z band.
+
+    Elements are banded by lowest point (heuristics.SITE_Z_BAND_M) so surfaces stacked in plan (bridge over road) stay
+    separate; overlaps between bands are reported. Meshes include opening subtraction (voids are not walkable).
+    """
+    included = [r for r in extracted["elements"] if r["included"]]
+    entities = {r["global_id"]: model.by_guid(r["global_id"]) for r in included}
+    part_ids = {gid for r in included for gid in r["parts"]}
+    meshes = iterate_meshes(model, [model.by_guid(g) for g in list(entities) + sorted(part_ids)],
+                            heuristics.GEOMETRY_THREADS, subtract_openings=True)
+    rows, status_counts, display = [], Counter(), {}
+    for r in included:
+        sources = [meshes[g] for g in [r["global_id"], *r["parts"]] if g in meshes]
+        display.setdefault(r["entity"], []).extend(
+            {"verts": v, "faces": f, "entity": r["entity"], "name": r["name"], "global_id": r["global_id"]} for v, f in sources)
+        status = "ok" if sources else ("no_representation" if getattr(entities[r["global_id"]], "Representation", None) is None
+                                       and not r["parts"] else "no_geometry_output")
+        footprint = polygonal_part(shapely.union_all(
+            [mesh_footprint(v, f, heuristics.GEOMETRY_GRID_SIZE_M) for v, f in sources], grid_size=heuristics.GEOMETRY_GRID_SIZE_M,
+        )) if sources else Polygon()
+        if sources and footprint.is_empty:
+            status = "empty_footprint"
+        status_counts[status] += 1
+        z = np.concatenate([v[:, 2] for v, _ in sources]) if sources else None
+        rows.append({
+            "global_id": r["global_id"], "name": r["name"], "entity": r["entity"], "category": "site_elements",
+            "info": f"predefined={r['predefined_type']}", "status": status,
+            "z_min_m": round(float(z.min()), 3) if z is not None else None,
+            "z_max_m": round(float(z.max()), 3) if z is not None else None, "geometry": footprint,
+        })
+    usable = [r for r in rows if not r["geometry"].is_empty]
+    for r, band in zip(usable, _z_bands(usable, heuristics.SITE_Z_BAND_M)):
+        r["band"] = band
+    elements = gdf(rows)
+
+    bands, band_rows, repaired = {}, [], {}
+    for band in sorted({r["band"] for r in usable}):
+        members = [r for r in usable if r["band"] == band]
+        union = shapely.union_all([r["geometry"] for r in members], grid_size=heuristics.GEOMETRY_GRID_SIZE_M)
+        clean, log = clean_polygons(union, cfg.MIN_COMPONENT_AREA_M2, heuristics.MIN_COMPONENT_MEAN_WIDTH_M)
+        rough = rough_polygon(clean, heuristics.SITE_FILL_HOLES_BELOW_M2, heuristics.SITE_SIMPLIFY_M)
+        log["holes_filled"] = sum(len(p.interiors) for p in shapely.get_parts(clean)) - sum(len(p.interiors) for p in shapely.get_parts(rough))
+        log["area_added_m2"] = round(rough.area - clean.area, 3)
+        bands[band] = rough
+        repaired[f"B{band}"] = log
+        band_rows.append({"band": f"B{band}", "elements": len(members), "area_m2": round(clean.area, 3),
+                          "z_min_m": min(r["z_min_m"] for r in members), "z_max_m": max(r["z_max_m"] for r in members)})
+    overlaps = []
+    for i in bands:
+        for j in bands:
+            area = bands[i].intersection(bands[j]).area if i < j else 0.0
+            if area >= heuristics.SITE_OVERLAP_MIN_AREA_M2:
+                overlaps.append({"bands": [f"B{i}", f"B{j}"], "area_m2": round(area, 3)})
+    components = gdf([
+        {"component_id": f"B{band}.W{k:03d}", "band": f"B{band}", "area_m2": round(p.area, 3), "holes": len(p.interiors), "geometry": p}
+        for band, geom in bands.items()
+        for k, p in enumerate(sorted(shapely.get_parts(geom), key=lambda p: -p.area) if not geom.is_empty else [])
+    ])
+    all_geoms = [g for g in elements.geometry if not g.is_empty]
+    bounds = [round(float(v), 3) for v in shapely.union_all(all_geoms).bounds] if all_geoms else None
+    return {"frames": {"site_elements": elements, "walkable": components}, "meshes": display, "summary": {
+        "geometry_status": dict(status_counts), "bands": band_rows, "band_overlaps": overlaps, "clean_log": repaired,
+        "walkable": {**_polygon_stats(shapely.union_all(list(bands.values())) if bands else Polygon())},
+        "bounds_xy_m": bounds,
+        "no_geometry": [r["global_id"] for r in rows if r["status"] != "ok"],
+    }}
+
+
 def _polygon_stats(geom) -> dict:
     parts = list(shapely.get_parts(geom)) if not geom.is_empty else []
     return {"area_m2": round(geom.area, 3), "components": len(parts), "holes": sum(len(p.interiors) for p in parts)}

@@ -74,6 +74,7 @@ LAYERS = [
     ("Network · Regions (rooms / corridors)", "net_regions",
      lambda f: {"fillColor": REGION_COLOURS.get(f["properties"]["kind"], "#cccccc"), "color": "#999999",
                 "weight": 0.5, "fillOpacity": 0.55}, True),
+    ("IFC · Site elements (ramps, slabs, civil elements)", "site_elements", _style("#bcbd22", "#8c8d1a", opacity=0.45), True),
     ("IFC · Walls", "walls", _wall_style, True),
     ("IFC · Columns & curtain walls", "obstacles", _style("#8c564b", opacity=0.7), True),
     ("IFC · Doors", "doors", _style("#d62728", opacity=0.6), True),
@@ -157,29 +158,22 @@ def _keep(gdf, fields):
     return list(dict.fromkeys(fields + [c for c in gdf.columns if c in STYLE_COLUMNS] + ["geometry"]))
 
 
-def build_floor_map(frames: dict, ifc_name: str, storey_name: str, run_seconds: float, bounds_xy: list[float] | None,
-                    out_path: Path) -> Path:
-    m = folium.Map(location=[0, 0], zoom_start=2, crs="Simple", tiles=None, control_scale=False, prefer_canvas=True)
-    # This map uses GeoJSON/CircleMarker, not Bootstrap JS or AwesomeMarkers.
-    m.default_js, m.default_css = [], []
-    m.get_root().header.add_child(folium.Element(_offline_map_header()), name="offline_assets")
-    m.get_root().header.add_child(folium.Element(
-        "<style>.leaflet-container{background:#f4f4f2}"
-        ".leaflet-control-layers{font-size:11px}.leaflet-control-layers label{margin-bottom:1px}</style>"))
+def _popup_fields(gdf, key):
+    wanted = DERIVED_POPUP_FIELDS.get(key, []) if "category" not in gdf.columns else ELEMENT_POPUP_FIELDS
+    return [f for f in wanted if f in gdf.columns] or [c for c in gdf.columns if c != "geometry"]
 
-    def popup_fields(gdf, key):
-        wanted = DERIVED_POPUP_FIELDS.get(key, []) if "category" not in gdf.columns else ELEMENT_POPUP_FIELDS
-        return [f for f in wanted if f in gdf.columns] or [c for c in gdf.columns if c != "geometry"]
 
+def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
+    """Polygon/line layers then point layers for one set of frames; `prefix` tells sources apart in the layer control."""
     for label, key, style, show in LAYERS:
         gdf = frames.get(key)
         gdf = gdf[~gdf.geometry.is_empty] if gdf is not None and len(gdf) else None
         if gdf is None or len(gdf) == 0:
             continue
         is_element = "category" in gdf.columns
-        fields = popup_fields(gdf, key)
+        fields = _popup_fields(gdf, key)
         folium.GeoJson(
-            gdf[_keep(gdf, fields)].to_json(), name=f"{label} ({len(gdf)})", show=show, style_function=style,
+            gdf[_keep(gdf, fields)].to_json(), name=f"{prefix}{label} ({len(gdf)})", show=show, style_function=style,
             tooltip=folium.GeoJsonTooltip(fields=["name"] if is_element else fields[:2], labels=not is_element),
             popup=folium.GeoJsonPopup(fields=fields, max_width=420),
         ).add_to(m)
@@ -189,13 +183,29 @@ def build_floor_map(frames: dict, ifc_name: str, storey_name: str, run_seconds: 
         gdf = select(gdf) if gdf is not None and len(gdf) else None
         if gdf is None or len(gdf) == 0:
             continue
-        fields = popup_fields(gdf, key)
+        fields = _popup_fields(gdf, key)
         folium.GeoJson(
-            gdf[_keep(gdf, fields)].to_json(), name=f"{label} ({len(gdf)})", show=show,
+            gdf[_keep(gdf, fields)].to_json(), name=f"{prefix}{label} ({len(gdf)})", show=show,
             marker=folium.CircleMarker(radius=radius, color="white", weight=1, fill=True, fill_color=colour, fill_opacity=1),
             tooltip=folium.GeoJsonTooltip(fields=fields[:2]),
             popup=folium.GeoJsonPopup(fields=fields, max_width=420),
         ).add_to(m)
+
+
+def build_floor_map(frames: dict | dict[str, dict], ifc_name: str, storey_name: str, run_seconds: float,
+                    bounds_xy: list[float] | None, out_path: Path, title: str = "Indoor walking network (prototype)",
+                    scope_label: str = "Storey", sources: bool = False, note: str | None = None) -> Path:
+    """`frames` is one set of frames, or {source: frames} when `sources` is True (one layer group per source)."""
+    m = folium.Map(location=[0, 0], zoom_start=2, crs="Simple", tiles=None, control_scale=False, prefer_canvas=True)
+    # This map uses GeoJSON/CircleMarker, not Bootstrap JS or AwesomeMarkers.
+    m.default_js, m.default_css = [], []
+    m.get_root().header.add_child(folium.Element(_offline_map_header()), name="offline_assets")
+    m.get_root().header.add_child(folium.Element(
+        "<style>.leaflet-container{background:#f4f4f2}"
+        ".leaflet-control-layers{font-size:11px}.leaflet-control-layers label{margin-bottom:1px}</style>"))
+
+    for name, source_frames in (frames.items() if sources else [("", frames)]):
+        _add_layers(m, source_frames, f"{name} · " if name else "")
 
     folium.LayerControl(collapsed=True).add_to(m)
     if bounds_xy:
@@ -205,10 +215,11 @@ def build_floor_map(frames: dict, ifc_name: str, storey_name: str, run_seconds: 
     root = m.get_root().html
     root.add_child(_panel(
         "top:10px;left:60px;max-width:46vw",
-        f"<b style='font-size:13px'>Indoor walking network (prototype)</b><br>"
+        f"<b style='font-size:13px'>{html.escape(title)}</b><br>"
         f"Source file: <code>{html.escape(ifc_name)}</code><br>"
-        f"Storey: <code>{html.escape(storey_name)}</code><br>"
+        f"{html.escape(scope_label)}: <code>{html.escape(storey_name)}</code><br>"
         f"Run time: {run_seconds:.0f} seconds<br>"
+        + (f"<i>{html.escape(note)}</i><br>" if note else "")
     ))
     root.add_child(_panel("bottom:20px;right:10px;max-height:55vh;overflow:auto",
                           f"<details open><summary><b>Legend</b></summary>{_legend_html()}</details>"))
@@ -346,6 +357,32 @@ def _scene_layout(meshes: dict, regions, elevation_m: float, z_clip_m: float | N
         for axis in ("xaxis", "yaxis", "zaxis"):
             scene[axis]["visible"] = False
     return scene, note
+
+
+def build_site_3d_view(meshes: dict, regions, centrelines, band_z: dict[str, float], ifc_name: str,
+                       out_path: Path) -> tuple[Path, go.Figure]:
+    """Site-plan 3D: element meshes plus per-band centrelines drawn just above that band's highest surface."""
+    traces = [_mesh_trace(group, items, True) for group, items in meshes.items() if items]
+    for t in traces:
+        t.update(legendgroup="ifc", legendgrouptitle_text="IFC elements")
+    for band, z in band_z.items():
+        sel = centrelines[centrelines["band"] == band] if len(centrelines) else centrelines
+        trace = _line_trace(sel.geometry, z + 0.1, "#0055ff", f"centreline {band}") if len(sel) else None
+        if trace is not None:
+            trace.update(legendgroup="network", legendgrouptitle_text="Walking network")
+            traces.append(trace)
+    scene, note = _scene_layout(meshes, regions, min(band_z.values(), default=0.0), None)
+    fig = go.Figure(traces)
+    fig.update_layout(
+        title=f"{ifc_name} — site elements and centrelines (3D)",
+        annotations=[{"text": note, "xref": "paper", "yref": "paper", "x": 0, "y": 1.0, "showarrow": False,
+                      "font": {"size": 11, "color": "#555"}}],
+        scene=scene, legend={"itemsizing": "constant", "groupclick": "toggleitem", "bgcolor": "rgba(255,255,255,0.8)"},
+        margin={"l": 0, "r": 0, "t": 50, "b": 0}, paper_bgcolor="white",
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.write_html(str(out_path), include_plotlyjs=True)
+    return out_path, fig
 
 
 def build_3d_view(meshes: dict, network: dict, connectors: dict, storey_name: str, elevation_m: float,

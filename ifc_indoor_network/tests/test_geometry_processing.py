@@ -199,3 +199,47 @@ def test_sample_level1_geometry(sample_ifc_path):
     assert conn["connectors_too_long"] == []
     assert conn["lifts"]["by_connection_status"] == {"connected": 9, "excluded_placement_inconsistent": 7}
     assert conn["network_components_with_doors"] == 1
+
+
+# --- Phase 13: site-plan geometry --------------------------------------------------------------
+
+def _site_input(rows):
+    return {"elements": [{"global_id": g, "entity": "IfcSlab", "name": g, "predefined_type": None, "parts": [], "included": True}
+                         for g, *_ in rows]}
+
+
+def _box(x0, y0, x1, y1, z0, z1):
+    import numpy as np
+    v = np.array([[x, y, z] for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], dtype=float)
+    f = np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]])  # top/bottom triangles suffice for an XY footprint
+    return v, f
+
+
+def test_site_geometry_unions_per_z_band_and_reports_overlap(monkeypatch):
+    from types import SimpleNamespace
+    boxes = {"a": _box(0, 0, 10, 4, 0, 0.3), "b": _box(8, 0, 20, 4, 0, 0.3), "bridge": _box(5, -2, 7, 6, 8, 8.3)}
+    monkeypatch.setattr(gp, "iterate_meshes", lambda *a, **k: boxes)
+    model = SimpleNamespace(by_guid=lambda g: SimpleNamespace(Representation=object()))
+    out = gp.extract_site_geometry(model, _site_input([(g,) for g in boxes]), config)
+    s = out["summary"]
+    assert [b["area_m2"] for b in s["bands"]] == [80.0, 16.0]  # a+b merged (overlap counted once); bridge separate
+    assert len(s["band_overlaps"]) == 1 and s["band_overlaps"][0]["bands"] == ["B0", "B1"]
+    assert s["band_overlaps"][0]["area_m2"] == 8.0  # bridge crosses the path in plan
+    assert len(out["frames"]["walkable"]) == 2 and set(out["meshes"]) == {"IfcSlab"}
+
+
+def test_site_geometry_reports_elements_without_geometry(monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr(gp, "iterate_meshes", lambda *a, **k: {})
+    model = SimpleNamespace(by_guid=lambda g: SimpleNamespace(Representation=None))
+    out = gp.extract_site_geometry(model, _site_input([("x",)]), config)
+    assert out["summary"]["geometry_status"] == {"no_representation": 1}
+    assert out["summary"]["no_geometry"] == ["x"] and out["summary"]["bounds_xy_m"] is None
+
+
+def test_rough_polygon_fills_small_holes_keeps_large_and_simplifies():
+    outer = [(0, 0), (60, 0), (60, 0.05), (60, 40), (0, 40)]  # 0.05 m kink on the boundary
+    small, large = [(5, 5), (7, 5), (7, 7), (5, 7)], [(20, 10), (50, 10), (50, 30), (20, 30)]  # 4 m2 and 600 m2
+    rough = gp.rough_polygon(Polygon(outer, [small, large]), min_hole_area=100.0, simplify_m=0.25)
+    assert len(rough.interiors) == 1 and abs(Polygon(rough.interiors[0]).area - 600) < 1e-6
+    assert len(rough.exterior.coords) == 5  # kink removed

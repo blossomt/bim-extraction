@@ -26,6 +26,10 @@ CUT_CURTAIN_WALL_DOORS = True  # doors aggregated in a curtain wall (no opening 
 # Floor footprint envelope = walls plus these entities spanning walking height (facade walls often stop at columns).
 ENVELOPE_OBSTACLE_ENTITIES = ["IfcCurtainWall", "IfcColumn"]
 
+# Slabs with these PredefinedType values add their footprint to the floor footprint. NOTDEFINED is accepted because the
+# D24026 LOWZONE slabs are all NOTDEFINED; a NOTDEFINED roof/canopy slab on the storey would also count (trial, see PROGRESS.md).
+FLOOR_SLAB_PREDEFINED_TYPES = ("FLOOR", "BASESLAB", "NOTDEFINED")
+
 # --- Connectors ---
 # Corridor snap limit = max(MAX_SNAP_DISTANCE_M, region max inscribed radius + SNAP_WIDTH_MARGIN_M); longer is flagged.
 MAX_SNAP_DISTANCE_M = 3.0
@@ -36,7 +40,7 @@ LIFT_ADJACENCY_TOL_M = 0.5  # lift landing-door footprints link to walkable regi
 PLACEMENT_Z_TOLERANCE_M = 0.5  # placement Z outside [elevation - tol, next storey elevation - tol) is flagged (report only)
 INVENTORY_CATEGORIES = [  # counted in the inventory; subtypes included (IfcWall counts IfcWallStandardCase)
     "IfcWall", "IfcWallStandardCase", "IfcSlab", "IfcSpace", "IfcDoor", "IfcStair", "IfcStairFlight",
-    "IfcTransportElement", "IfcOpeningElement",
+    "IfcTransportElement", "IfcOpeningElement", "IfcRamp", "IfcCivilElement",  # last two: site-plan mode
 ]
 LABEL_SUMMARY_TOP_N = 15  # distinct labels (ObjectType, type names) listed per category in the inventory
 LIFT_ROLE_PATTERNS = {"landing_door": r"landing_?door", "car_door": r"car_?door", "cabin": r"cabin"}
@@ -47,6 +51,16 @@ EXTRA_PSETS = {
     "IfcSpace": ["Dimensions", "Identity Data"],
     "IfcStair": ["Constraints"],
 }
+
+# --- Site-plan mode ---
+# Walkable elements are grouped into bands by lowest point; each band is unioned and centrelined separately so stacked
+# surfaces (bridges, decks over roads) are never merged. A new band starts when an element's lowest point is this far above the band's first.
+SITE_Z_BAND_M = 2.5
+SITE_OVERLAP_MIN_AREA_M2 = 0.01  # band overlaps smaller than this are not reported
+# Rough routing polygon: holes smaller than this (pillars, planters, gaps between elements) are filled and the boundary is
+# simplified, so pygeoops sees few vertices and the centreline has few loops/leaves (the loop/leaf passes dominate run time).
+SITE_FILL_HOLES_BELOW_M2 = 100.0
+SITE_SIMPLIFY_M = 0.25
 
 # --- 3D view ---
 PLOT3D_HIDDEN = ["spaces"]  # start hidden in the legend

@@ -481,6 +481,56 @@ def _lift_record(element, base: dict, role_patterns: dict[str, str], access_patt
     }
 
 
+def _site_exclusion(element, predefined: str | None, labels: list[str] | None, cfg) -> str | None:
+    """Why a site-mode candidate is excluded (class label rule, then name patterns), or None if it stays."""
+    if labels is not None:
+        wanted = {t.upper() for t in labels}
+        found = {str(v).upper() for v in (predefined, getattr(element, "ObjectType", None)) if v}
+        if not found & wanted:
+            return f"PredefinedType/ObjectType {sorted(found) or 'UNSET'} not in {sorted(wanted)}"
+    name = element.Name or ""
+    for pattern in cfg.SITE_EXCLUDE_NAME_PATTERNS:
+        if re.search(pattern, name, re.IGNORECASE):
+            return f"name matches {pattern!r}"
+    return None
+
+
+def extract_site_elements(model: ifcopenshell.file, cfg) -> dict:
+    """Site-plan mode: walkable candidates over the whole model (no storey assignment), with include/exclude reasons.
+
+    Only classes in cfg.SITE_ELEMENT_RULES are read (others, e.g. IfcSlab, are ignored); a class missing from the schema
+    (IfcCivilElement before IFC4X3) is reported. Rule value None keeps every element, a label list keeps matching ones.
+    """
+    records, not_in_schema, seen = [], [], set()
+    for entity_type, labels in cfg.SITE_ELEMENT_RULES.items():
+        try:
+            elements = model.by_type(entity_type)
+        except RuntimeError:
+            not_in_schema.append(entity_type)
+            continue
+        for e in elements:
+            if e.GlobalId in seen:
+                continue
+            seen.add(e.GlobalId)
+            predefined = _predefined_value(_predefined(e))
+            reason = _site_exclusion(e, predefined, labels, cfg)
+            records.append({
+                "global_id": e.GlobalId, "entity": e.is_a(), "name": e.Name,
+                "object_type": getattr(e, "ObjectType", None), "predefined_type": predefined,
+                "parts": [p.GlobalId for p in ue.get_decomposition(e)],  # e.g. IfcRampFlight under IfcRamp
+                "included": reason is None, "exclusion_reason": reason,
+            })
+    by_entity: dict = defaultdict(lambda: {"included": 0, "excluded": 0})
+    for r in records:
+        by_entity[r["entity"]]["included" if r["included"] else "excluded"] += 1
+    return {"elements": records, "summary": {
+        "schema": model.schema, "rules": dict(cfg.SITE_ELEMENT_RULES), "types_not_in_schema": not_in_schema,
+        "counts_by_entity": dict(by_entity),
+        "exclusion_reasons": dict(Counter(r["exclusion_reason"] for r in records if not r["included"])),
+        "included": sum(r["included"] for r in records), "excluded": sum(not r["included"] for r in records),
+    }}
+
+
 def _flag_placement(records: list[dict], z_min: float, z_max: float | None) -> list[dict]:
     flagged = []
     for r in records:
@@ -515,7 +565,7 @@ def extract_storey_elements(
 
     cats: dict[str, list[dict]] = {
         "walls": [_wall_record(w, base(w, "IfcWall")) for w in elements("IfcWall")],
-        "slabs": [{**r, "is_floor_candidate": r["predefined_type"] in ("FLOOR", "BASESLAB")}
+        "slabs": [{**r, "is_floor_candidate": r["predefined_type"] in heuristics.FLOOR_SLAB_PREDEFINED_TYPES}
                   for r in (base(s, "IfcSlab") for s in elements("IfcSlab"))],
         "spaces": [{**base(s, "IfcSpace"), "long_name": s.LongName,
                     "interior_or_exterior": str(getattr(s, "InteriorOrExteriorSpace", None))} for s in elements("IfcSpace")],

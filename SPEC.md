@@ -315,4 +315,24 @@ The prototype is complete when:
 
 At the end, summarise what was implemented, the assumptions made, any failures encountered, and the next three improvements that would most increase the quality of the extracted walking network.
 
+## 14. Precinct site-plan mode (Phase 13 extension)
+
+A second mode, selected with `--mode site`, extracts a walking network from a precinct site-plan IFC. §2–§6 and §13 apply to the default `building` mode only.
+
+- The whole model is processed. No storey is selected, and none is assigned. This is a documented exception to the storey-membership rule, because site models carry no useful storey structure.
+- Walkable elements are chosen by `config.SITE_ELEMENT_RULES`: per IFC class, either every element or only those whose `PredefinedType` or `ObjectType` matches a label. Default: every `IfcRamp`, and `IfcCivilElement` with label `FOOTPATH`; `IfcSlab` is not selected. A listed class missing from the schema is reported as not in schema. Name patterns can exclude further elements. Every exclusion and its reason is reported.
+- Walkable area is the full XY projection of the selected elements, unioned. There are no walls, doors, rooms or lifts. Overlaps at different elevations are reported and never merged silently.
+- The network is a pygeoops centreline through each connected walkable component, reusing the building-mode centreline logic and its clear-width setting.
+- Outputs are `inventory.json`, `summary.json` with the diagnostics above, and an interactive HTML map (plus optional 3D view). Do not fabricate geographic coordinates.
+- Building-mode behaviour and outputs must not change.
+
 Start by inspecting the available IFC file and Python environment. Then implement and run the prototype against the available model, fixing errors until the acceptance criteria are met where the input data permits.
+## 15. Combined site and building map (Phase 14 extension)
+
+`--mode combine` overlays the site network (§14) and one ground storey network per building model (§2–§6) on one HTML map.
+
+- Models are read from the manifest in `config.py` (`COMBINE_SITE_IFC`, `COMBINE_BUILDINGS`); each building names exactly one storey, matched with the existing exact-then-case-insensitive rule.
+- The models share one local XY frame, so no coordinate transform is applied and Z is not used. Do not fabricate geographic coordinates.
+- Every feature keeps its source model; ids are prefixed with the source so they stay unique.
+- No site-to-building connections, entrance detection or vertical links are created. The map says so.
+- Building-mode and site-mode behaviour and outputs must not change.

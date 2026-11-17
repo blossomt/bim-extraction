@@ -190,3 +190,61 @@ def test_sample_model_inventory(sample_ifc_path):
     flagged = {r["global_id"] for r in s["placement_z_outside_storey"]["lifts"]}
     landing_flagged = [r for r in extracted["elements"]["lifts"] if r["is_access_point_candidate"] and r["global_id"] in flagged]
     assert len(landing_flagged) == 7
+
+
+# --- Phase 13: site-plan mode ---------------------------------------------------------------
+
+def _site_model(schema="IFC4"):
+    f = ifcopenshell.file(schema=schema)
+    def new(cls, name=None, object_type=None, **kw):
+        e = ifcopenshell.api.root.create_entity(f, ifc_class=cls, name=name, **kw)
+        e.ObjectType = object_type
+        return e
+    new("IfcSlab", "slab")  # IfcSlab is not selected by the default rules
+    new("IfcRamp", "ramp")
+    new("IfcRamp", "ramp 2", predefined_type="STRAIGHT_RUN_RAMP")
+    new("IfcWall", "not walkable")
+    if schema != "IFC2X3":
+        new("IfcCivilElement", "walk", object_type="FOOTPATH")
+        new("IfcCivilElement", "Footpath edge", object_type="footpath")  # case-insensitive
+        new("IfcCivilElement", "drain", object_type="INTERNALDRAIN")
+        new("IfcCivilElement", "unlabelled")
+    return f
+
+
+def test_site_default_rules_select_footpath_and_any_ramp_not_slabs():
+    out = ifc_reader.extract_site_elements(_site_model(), config)
+    by_name = {r["name"]: r for r in out["elements"]}
+    assert "slab" not in by_name and "not walkable" not in by_name  # unlisted classes are never read
+    assert {n for n, r in by_name.items() if r["included"]} == {"ramp", "ramp 2", "walk", "Footpath edge"}
+    assert "INTERNALDRAIN" in by_name["drain"]["exclusion_reason"]
+    assert "UNSET" in by_name["unlabelled"]["exclusion_reason"]
+    assert out["summary"]["counts_by_entity"] == {"IfcRamp": {"included": 2, "excluded": 0},
+                                                  "IfcCivilElement": {"included": 2, "excluded": 2}}
+    assert all("storey_global_id" not in r for r in out["elements"])  # no storey assignment in site mode
+
+
+def test_site_rules_are_configurable(monkeypatch):
+    monkeypatch.setitem(config.SITE_ELEMENT_RULES, "IfcSlab", None)
+    monkeypatch.setitem(config.SITE_ELEMENT_RULES, "IfcCivilElement", ["FOOTPATH", "DRIVEWAY"])
+    monkeypatch.setitem(config.SITE_ELEMENT_RULES, "IfcRamp", ["STRAIGHT_RUN_RAMP"])
+    monkeypatch.setattr(config, "SITE_EXCLUDE_NAME_PATTERNS", ["edge"])
+    out = ifc_reader.extract_site_elements(_site_model(), config)
+    assert {r["name"] for r in out["elements"] if r["included"]} == {"slab", "ramp 2", "walk"}
+    assert [r["exclusion_reason"] for r in out["elements"] if r["name"] == "Footpath edge"] == ["name matches 'edge'"]
+
+
+def test_civil_element_missing_in_ifc2x3_is_reported():
+    f = ifcopenshell.file(schema="IFC2X3")  # api.root needs an owner history in IFC2X3, so create entities directly
+    f.create_entity("IfcRamp", GlobalId=ifcopenshell.guid.new(), Name="ramp")
+    out = ifc_reader.extract_site_elements(f, config)
+    assert out["summary"]["types_not_in_schema"] == ["IfcCivilElement"]
+    assert out["summary"]["included"] == 1
+
+
+def test_civil_element_in_ifc4x3_is_selected_by_label():
+    f = ifcopenshell.file(schema="IFC4X3_ADD2")
+    ifcopenshell.api.root.create_entity(f, ifc_class="IfcCivilElement", name="kerb").ObjectType = "FOOTPATH"
+    out = ifc_reader.extract_site_elements(f, config)
+    assert out["summary"]["types_not_in_schema"] == []
+    assert out["summary"]["counts_by_entity"]["IfcCivilElement"]["included"] == 1

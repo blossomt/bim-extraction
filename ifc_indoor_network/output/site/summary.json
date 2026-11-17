@@ -1,0 +1,146 @@
+{
+  "mode": "site",
+  "extraction": {
+    "schema": "IFC4",
+    "rules": {
+      "IfcRamp": null,
+      "IfcCivilElement": [
+        "FOOTPATH"
+      ]
+    },
+    "types_not_in_schema": [],
+    "counts_by_entity": {
+      "IfcRamp": {
+        "included": 104,
+        "excluded": 0
+      },
+      "IfcCivilElement": {
+        "included": 131,
+        "excluded": 166
+      }
+    },
+    "exclusion_reasons": {
+      "PredefinedType/ObjectType ['DRIVEWAY'] not in ['FOOTPATH']": 22,
+      "PredefinedType/ObjectType ['INTERNALDRAIN'] not in ['FOOTPATH']": 135,
+      "PredefinedType/ObjectType ['FIREENGINEACCESSWAY'] not in ['FOOTPATH']": 9
+    },
+    "included": 235,
+    "excluded": 166
+  },
+  "geometry": {
+    "geometry_status": {
+      "ok": 234,
+      "empty_footprint": 1
+    },
+    "bands": [
+      {
+        "band": "B0",
+        "elements": 75,
+        "area_m2": 2548.788,
+        "z_min_m": 3.85,
+        "z_max_m": 9.75
+      },
+      {
+        "band": "B1",
+        "elements": 154,
+        "area_m2": 4900.868,
+        "z_min_m": 6.4,
+        "z_max_m": 9.55
+      },
+      {
+        "band": "B2",
+        "elements": 5,
+        "area_m2": 52.991,
+        "z_min_m": 9.099,
+        "z_max_m": 9.75
+      }
+    ],
+    "band_overlaps": [],
+    "clean_log": {
+      "B0": {
+        "repaired": false,
+        "slivers_removed": 1,
+        "sliver_area_m2": 0.1139,
+        "thin_removed": 2,
+        "thin_area_m2": 4.5713,
+        "holes_filled": 5,
+        "area_added_m2": 2.288
+      },
+      "B1": {
+        "repaired": false,
+        "slivers_removed": 7,
+        "sliver_area_m2": 1.592,
+        "thin_removed": 7,
+        "thin_area_m2": 7.6769,
+        "holes_filled": 73,
+        "area_added_m2": 322.32
+      },
+      "B2": {
+        "repaired": false,
+        "slivers_removed": 0,
+        "sliver_area_m2": 0,
+        "thin_removed": 0,
+        "thin_area_m2": 0,
+        "holes_filled": 0,
+        "area_added_m2": -0.139
+      }
+    },
+    "walkable": {
+      "area_m2": 7827.115,
+      "components": 57,
+      "holes": 4
+    },
+    "bounds_xy_m": [
+      26054.1,
+      29638.721,
+      26290.272,
+      29909.027
+    ],
+    "no_geometry": [
+      "0dW3tvparFZwZtod4mjO$q"
+    ]
+  },
+  "network": {
+    "pygeoops_version": "0.6.0",
+    "min_clear_width": 1.0,
+    "runtime_s": 1.53,
+    "components": 67,
+    "area_m2": 7827.115,
+    "status": {
+      "ok": 63,
+      "empty": 4
+    },
+    "centreline_components": 63,
+    "centreline_length_m": 2114.233,
+    "failed_or_empty": [
+      {
+        "region_id": "R027",
+        "component_id": "B0.W027",
+        "area_m2": 0.541,
+        "status": "empty",
+        "error": null
+      },
+      {
+        "region_id": "R028",
+        "component_id": "B0.W028",
+        "area_m2": 0.54,
+        "status": "empty",
+        "error": null
+      },
+      {
+        "region_id": "R029",
+        "component_id": "B0.W029",
+        "area_m2": 0.54,
+        "status": "empty",
+        "error": null
+      },
+      {
+        "region_id": "R060",
+        "component_id": "B1.W030",
+        "area_m2": 2.779,
+        "status": "empty",
+        "error": null
+      }
+    ]
+  }
+}

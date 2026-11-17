@@ -107,10 +107,39 @@ Each phase ends with runnable code, tests passing, and an inspected output. Do n
 - **Deliverables**: `heuristics.py` holds tuned constants (corridor shaping, geometry tolerances, snap limits, reporting/Revit specifics). `config.py` keeps only settings a building owner may change for another model (storey, output dir, obstacle classes, lift naming, walking height, clear width, room rule, envelope closing, minimum component area, 3D categories). Values unchanged; README, tests and PROGRESS.md updated.
 - **Done when**: metrics identical to the end of Phase 11 and no unused setting remains in `config.py`. Result: identical on all five; `config.py` has 13 settings (was ~45), `heuristics.py` 25 constants.
 
+### Phase 13 — Precinct site-plan mode
+- **Depends on**: Phases 1–7 and 12. Independent of Phases 8 and 10.
+- **Scope**: second extraction mode for precinct site-plan IFCs. The whole model is processed with no storey selection. Walkable elements are `IfcRamp`, `IfcSlab` and `IfcCivilElement`, and the network is a centreline through their union. No door, room or lift logic.
+  - **Mode switch**: `main.py --mode {building,site}`, default `building`. Site mode rejects `--storey`, `--storey-id` and `--list-storeys` (exit 2). A new `run_site_pipeline` sits next to `run_storey_pipeline` and writes `inventory.json`, `summary.json`, `site_plan.html` and an optional 3D view.
+  - **Config-driven rules**: `config.py` gets `SITE_ELEMENT_RULES` (class → `None` for every element, or a list of `PredefinedType`/`ObjectType` labels; default `IfcRamp: None`, `IfcCivilElement: ["FOOTPATH"]`; `IfcSlab` is not selected), `SITE_EXCLUDE_NAME_PATTERNS` and `SITE_MIN_CLEAR_WIDTH_M`. One generic filter applies them, so adding a class or label needs no code change. (Revised after the first site run: slabs on the sample were all `NOTDEFINED` and the civil elements carry their category in `ObjectType`, e.g. `FOOTPATH`, `INTERNALDRAIN`, `DRIVEWAY`.) Tuned constants go in `heuristics.py`. `IfcRamp` and `IfcCivilElement` are added to `INVENTORY_CATEGORIES`.
+  - **`ifc_reader`** (semantics only): `extract_site_elements(model, config)` over the whole model. It records type, `PredefinedType`, name and GlobalId, plus included/excluded and the reason. `IfcCivilElement` exists only in IFC4X3, so it is guarded like `elements()` and reported as "type not in schema" on other schemas. No storey assignment is made, which is a documented exception to the storey-membership rule.
+  - **`geometry_processing`**: `extract_site_geometry` reuses `iterate_meshes`, `mesh_footprint`, `polygonal_part`, `clean_polygons` and `fill_outer_rings`. It takes the full XY projection of each mesh (not the walking-height cut of `_element_footprint`) and unions the footprints. Per-element Z range is kept for the report. Overlaps at different elevations (bridges, stacked decks) are unioned per Z band and reported, never merged silently.
+  - **`network_generation`**: `build_site_network` reuses `_corridor_centreline` (storey-independent) on each connected component, and `_build_regions` for stable ids. It skips door splitting, room classification and lift connectors.
+  - **`visualisation`**: reuse `build_floor_map` with the label "Whole model"; 3D with `z_clip_m=None`.
+  - **Diagnostics**: `summary.json` records included/excluded counts per type, elements without geometry, overlap bands and disconnected components.
+  - **Test model**: `data/D24026_AR_SITE_BMC73.ifc.bin.ifc`. Confirm its schema and element types before detailed design.
+- **Deliverables**: the above, tests (synthetic IFC4X3 ramp/slab/civil fixtures for reader, geometry and network; filter and Z-overlap cases; IFC2X3 without `IfcCivilElement`; `--mode` argparse cases; skip-if-absent sample integration test), a README section, SPEC section, and sample outputs in `output/site/`.
+- **Done when**: `main.py --mode site --ifc <site.ifc>` produces a centreline network for the whole model, building-mode outputs and metrics are unchanged, all existing tests (59) still pass, and PROGRESS.md and the `Phase 13: precinct site-plan mode` commit are done.
+
+### Phase 14 — Combined site + building map
+- **Depends on**: Phases 6 and 13.
+- **Scope**: one combined HTML map of the site network plus the ground storey of each building model (`D24026_AR_BLK144A/144B/145A_LOWZONE_BMC73`). All files share one local XY frame (no transform), so models are overlaid on XY only (building ground storeys sit 0.1–1.5 m above the site platforms; Z is not used).
+  - **Manifest**: `config.COMBINE_SITE_IFC` and `COMBINE_BUILDINGS` (name, ifc, one storey each). A storey that does not match fails with the available names.
+  - **CLI**: `--mode combine`; `--ifc`, `--storey*` and `--list-storeys` are rejected; 3D is skipped.
+  - **Refactor**: `run_storey_pipeline` and `run_site_pipeline` are split so a compute function returns the frames and summaries (outputs unchanged).
+  - **`combine.py`**: concatenates frames per key, adds a `source` column, prefixes ids per source. One model is loaded at a time.
+  - **Map**: reuses `build_floor_map`; layer names carry the source so each building toggles separately.
+  - **Out of scope**: site-to-building links (later: proximity rules joining dangling endpoints), any gap report, vertical/lift links, multi-storey merging, merged graph files.
+- **Deliverables**: the above, tests (`test_combine.py`, `--mode combine` argparse, skip-if-absent integration), README section, `output/combined/`.
+- **Done when**: `main.py --mode combine` writes one map with the site and three buildings, building-mode and site-mode metrics are unchanged, all tests pass, and PROGRESS.md and the phase commit are done.
+
 ## Risks / failure points
+- Combine: building and site storeys are not linked (no entrance edges), so the combined map is not a routable graph yet. Three large IFCs (170–190 MB each) make the run take minutes.
 - Geometry units or placement mismatch (feet attributes vs metre geometry).
 - Wall projections closing doorways; window openings wrongly treated as passable.
 - Space polygons may not cover corridors/circulation fully (unbounded areas) → disconnected walkable graph.
 - pygeoops centreline on complex polygons with many holes: runtime and spurious branches.
 - Folium is geographic; local coordinates must use `CRS.Simple` or a clearly synthetic transform.
 - Label-only lift identification may be wrong; must stay flagged.
+- Site mode: slabs used as roofs or foundations, and slabs with no `PredefinedType`, may be wrongly walkable; filters must be configurable and exclusions reported.
+- Site mode: `IfcCivilElement` is IFC4X3-only; overlapping elements at different elevations; unknown units and georeferencing (report only, never invent coordinates).

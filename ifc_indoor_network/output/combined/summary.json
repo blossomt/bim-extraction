@@ -1,0 +1,2149 @@
+{
+  "mode": "combine",
+  "sources": {
+    "site": {
+      "mode": "site",
+      "extraction": {
+        "schema": "IFC4",
+        "rules": {
+          "IfcRamp": null,
+          "IfcCivilElement": [
+            "FOOTPATH"
+          ]
+        },
+        "types_not_in_schema": [],
+        "counts_by_entity": {
+          "IfcRamp": {
+            "included": 104,
+            "excluded": 0
+          },
+          "IfcCivilElement": {
+            "included": 131,
+            "excluded": 166
+          }
+        },
+        "exclusion_reasons": {
+          "PredefinedType/ObjectType ['DRIVEWAY'] not in ['FOOTPATH']": 22,
+          "PredefinedType/ObjectType ['INTERNALDRAIN'] not in ['FOOTPATH']": 135,
+          "PredefinedType/ObjectType ['FIREENGINEACCESSWAY'] not in ['FOOTPATH']": 9
+        },
+        "included": 235,
+        "excluded": 166
+      },
+      "geometry": {
+        "geometry_status": {
+          "ok": 234,
+          "empty_footprint": 1
+        },
+        "bands": [
+          {
+            "band": "B0",
+            "elements": 75,
+            "area_m2": 2548.788,
+            "z_min_m": 3.85,
+            "z_max_m": 9.75
+          },
+          {
+            "band": "B1",
+            "elements": 154,
+            "area_m2": 4900.868,
+            "z_min_m": 6.4,
+            "z_max_m": 9.55
+          },
+          {
+            "band": "B2",
+            "elements": 5,
+            "area_m2": 52.991,
+            "z_min_m": 9.099,
+            "z_max_m": 9.75
+          }
+        ],
+        "band_overlaps": [],
+        "clean_log": {
+          "B0": {
+            "repaired": false,
+            "slivers_removed": 1,
+            "sliver_area_m2": 0.1139,
+            "thin_removed": 2,
+            "thin_area_m2": 4.5713,
+            "holes_filled": 5,
+            "area_added_m2": 2.288
+          },
+          "B1": {
+            "repaired": false,
+            "slivers_removed": 7,
+            "sliver_area_m2": 1.592,
+            "thin_removed": 7,
+            "thin_area_m2": 7.6769,
+            "holes_filled": 73,
+            "area_added_m2": 322.32
+          },
+          "B2": {
+            "repaired": false,
+            "slivers_removed": 0,
+            "sliver_area_m2": 0,
+            "thin_removed": 0,
+            "thin_area_m2": 0,
+            "holes_filled": 0,
+            "area_added_m2": -0.139
+          }
+        },
+        "walkable": {
+          "area_m2": 7827.115,
+          "components": 57,
+          "holes": 4
+        },
+        "bounds_xy_m": [
+          26054.1,
+          29638.721,
+          26290.272,
+          29909.027
+        ],
+        "no_geometry": [
+          "0dW3tvparFZwZtod4mjO$q"
+        ]
+      },
+      "network": {
+        "pygeoops_version": "0.6.0",
+        "min_clear_width": 1.0,
+        "runtime_s": 1.61,
+        "components": 67,
+        "area_m2": 7827.115,
+        "status": {
+          "ok": 63,
+          "empty": 4
+        },
+        "centreline_components": 63,
+        "centreline_length_m": 2114.233,
+        "failed_or_empty": [
+          {
+            "region_id": "R027",
+            "component_id": "B0.W027",
+            "area_m2": 0.541,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R028",
+            "component_id": "B0.W028",
+            "area_m2": 0.54,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R029",
+            "component_id": "B0.W029",
+            "area_m2": 0.54,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R060",
+            "component_id": "B1.W030",
+            "area_m2": 2.779,
+            "status": "empty",
+            "error": null
+          }
+        ]
+      }
+    },
+    "144A": {
+      "mode": "building",
+      "storey": "144A-1st STOREY",
+      "extraction": {
+        "counts": {
+          "walls": 306,
+          "slabs": 36,
+          "spaces": 124,
+          "doors": 41,
+          "openings": 71,
+          "stairs": 14,
+          "stair_flights": 60,
+          "obstacles": 28,
+          "lifts": 13
+        },
+        "walls_by_classification": {
+          "unknown": 306
+        },
+        "doors_by_host_status": {
+          "opening_and_host": 41
+        },
+        "doors_host_on_other_storey": [],
+        "openings_by_filling": {
+          "window": 21,
+          "door": 41,
+          "unfilled": 9
+        },
+        "slab_floor_candidates": 36,
+        "stairs_top_level": 14,
+        "lifts_explicit": 0,
+        "lifts_label_only_by_role": {
+          "other": 13
+        },
+        "lift_access_point_candidates": 0,
+        "placement_z_window_m": [
+          6.95,
+          11.75
+        ],
+        "placement_z_outside_storey": {
+          "walls": [
+            {
+              "global_id": "34x_N$Pzo5vLcPkgBS28oy",
+              "entity": "IfcWall",
+              "name": "SW - 216",
+              "placement_z_m": 12.25
+            },
+            {
+              "global_id": "2InImsosTtEIHftNH$5YPL",
+              "entity": "IfcWall",
+              "name": "SW - 216",
+              "placement_z_m": 12.25
+            },
+            {
+              "global_id": "0FWYANe3axw02FGBmk_scu",
+              "entity": "IfcWall",
+              "name": "SW - 201",
+              "placement_z_m": 3.425
+            },
+            {
+              "global_id": "03s3fQ$ybqo92_Sb7TocW5",
+              "entity": "IfcWall",
+              "name": "SW - 201",
+              "placement_z_m": 3.425
+            },
+            {
+              "global_id": "1Hftl$9CkLbQ60rq2Y3TfX",
+              "entity": "IfcWall",
+              "name": "SW - 201",
+              "placement_z_m": 4.8
+            },
+            {
+              "global_id": "1Q3BumPU8uetIN23b1e1oV",
+              "entity": "IfcWall",
+              "name": "SW - 197",
+              "placement_z_m": 3.425
+            },
+            {
+              "global_id": "1FowtO1HjwbZ7ms78TJOEZ",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "1ZeQqyJBsj9m0iLaZSeVwk",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 4.8
+            },
+            {
+              "global_id": "22tNLPv4Q4TOad6bPIQqs1",
+              "entity": "IfcWall",
+              "name": "SW - 200",
+              "placement_z_m": 4.8
+            },
+            {
+              "global_id": "3fun_ld1kFdDNnljJi2F_s",
+              "entity": "IfcWall",
+              "name": "SW - 199",
+              "placement_z_m": 4.8
+            },
+            {
+              "global_id": "3TBvnNbfCVjPN0_ssVmhGM",
+              "entity": "IfcWall",
+              "name": "SW - 197",
+              "placement_z_m": 3.425
+            },
+            {
+              "global_id": "3QWvIr7egwuguhI3aEfuB5",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 3.425
+            },
+            {
+              "global_id": "1BEsNCfhMMGKn62L4eFTwS",
+              "entity": "IfcWall",
+              "name": "SW - 199",
+              "placement_z_m": 3.425
+            },
+            {
+              "global_id": "3s2dRzjkhkNXIe1giChLuB",
+              "entity": "IfcWall",
+              "name": "SW - 202",
+              "placement_z_m": 11.8
+            },
+            {
+              "global_id": "1oe5_0Z_iHXEOaFNzVFLkT",
+              "entity": "IfcWall",
+              "name": "SW - 202",
+              "placement_z_m": 11.8
+            },
+            {
+              "global_id": "07QwHUoSVbK_33mWt4F51c",
+              "entity": "IfcWall",
+              "name": "SW - 202",
+              "placement_z_m": 11.8
+            }
+          ],
+          "slabs": [
+            {
+              "global_id": "2yNAgXXg6_NAMVBFwD$EAS",
+              "entity": "IfcSlab",
+              "name": "LIFT PIT",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "19gvSQsJVb_P3cR4DODKWA",
+              "entity": "IfcSlab",
+              "name": "LIFT PIT",
+              "placement_z_m": 5.15
+            },
+            {
+              "global_id": "2weUf8TWrm8iBMdBxZHZ6O",
+              "entity": "IfcSlab",
+              "name": "LIFT PIT",
+              "placement_z_m": 3.9
+            }
+          ],
+          "doors": [
+            {
+              "global_id": "2WNXZA8VefcetsuL636PGK",
+              "entity": "IfcDoor",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "2A2KCcq0YiCMFJrv_JGnz2",
+              "entity": "IfcDoor",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "20GBoz8UpZKIQxQNSvOPy9",
+              "entity": "IfcDoor",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            }
+          ],
+          "openings": [
+            {
+              "global_id": "1oPvlFWEAy5_wRsrXZi94o",
+              "entity": "IfcOpeningElement",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "0Fic2_59sjUA7YYDH6Ae2e",
+              "entity": "IfcOpeningElement",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "0rBBLolV3vmJwRbQdZn0DL",
+              "entity": "IfcOpeningElement",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            }
+          ],
+          "stairs": [
+            {
+              "global_id": "3meD15mScPJYovFE73Rp17",
+              "entity": "IfcStair",
+              "name": "KERB",
+              "placement_z_m": 12.025
+            }
+          ],
+          "stair_flights": [
+            {
+              "global_id": "3ODsCZ1QGfMH0yNjkDTbjn",
+              "entity": "IfcStairFlight",
+              "name": "TREAD",
+              "placement_z_m": 11.9
+            },
+            {
+              "global_id": "32ql4eFnkRYCsRQZ9zgdfL",
+              "entity": "IfcStairFlight",
+              "name": "TREAD",
+              "placement_z_m": 12.075
+            },
+            {
+              "global_id": "18ovT5Zs2XknVJf8ZQMz5l",
+              "entity": "IfcStairFlight",
+              "name": "TREAD",
+              "placement_z_m": 12.25
+            },
+            {
+              "global_id": "0_EqzCuMoeN6HKhrD_QwWI",
+              "entity": "IfcStairFlight",
+              "name": "TREAD-288",
+              "placement_z_m": 11.9
+            },
+            {
+              "global_id": "0CSUIbFB_qAVFmy3NnWDkh",
+              "entity": "IfcStairFlight",
+              "name": "TREAD-288",
+              "placement_z_m": 12.075
+            },
+            {
+              "global_id": "1m3rcQ4SYTpzbDAWLy5pCB",
+              "entity": "IfcStairFlight",
+              "name": "TREAD-288",
+              "placement_z_m": 12.25
+            }
+          ],
+          "lifts": [
+            {
+              "global_id": "2WNXZA8VefcetsuL636PGK",
+              "entity": "IfcDoor",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "2A2KCcq0YiCMFJrv_JGnz2",
+              "entity": "IfcDoor",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "20GBoz8UpZKIQxQNSvOPy9",
+              "entity": "IfcDoor",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "2yNAgXXg6_NAMVBFwD$EAS",
+              "entity": "IfcSlab",
+              "name": "LIFT PIT",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "19gvSQsJVb_P3cR4DODKWA",
+              "entity": "IfcSlab",
+              "name": "LIFT PIT",
+              "placement_z_m": 5.15
+            },
+            {
+              "global_id": "2weUf8TWrm8iBMdBxZHZ6O",
+              "entity": "IfcSlab",
+              "name": "LIFT PIT",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "1oPvlFWEAy5_wRsrXZi94o",
+              "entity": "IfcOpeningElement",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "0Fic2_59sjUA7YYDH6Ae2e",
+              "entity": "IfcOpeningElement",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            },
+            {
+              "global_id": "0rBBLolV3vmJwRbQdZn0DL",
+              "entity": "IfcOpeningElement",
+              "name": "LIFT PIT SERVICE DOOR",
+              "placement_z_m": 3.9
+            }
+          ]
+        },
+        "inventory_mismatches": []
+      },
+      "geometry": {
+        "coordinate_frame": "IfcOpenShell world XY, metres (local project coordinates)",
+        "walking_height_z_m": 8.45,
+        "status_by_category": {
+          "slabs": {
+            "ok": 36
+          },
+          "spaces": {
+            "ok": 124
+          },
+          "walls": {
+            "ok": 306
+          },
+          "obstacles": {
+            "ok": 28
+          },
+          "openings": {
+            "ok": 71
+          },
+          "doors": {
+            "ok": 41
+          },
+          "stairs": {
+            "ok": 14
+          },
+          "stair_flights": {
+            "ok": 60
+          },
+          "lifts": {
+            "ok": 13
+          }
+        },
+        "not_covering_walking_height": {
+          "slabs": 36,
+          "spaces": 0,
+          "walls": 46,
+          "obstacles": 0,
+          "openings": 24,
+          "doors": 3,
+          "stairs": 13,
+          "stair_flights": 57,
+          "lifts": 13
+        },
+        "geometry_repairs": [],
+        "door_width_check": {
+          "compared": 41,
+          "median_axis_minus_overall_width_m": 0.00043064397883185723,
+          "offset_counts_m": {
+            "0.0": 32,
+            "0.07": 9
+          },
+          "outliers": []
+        },
+        "bounds_xy_m": [
+          26213.639,
+          29747.837,
+          26291.353,
+          29797.208
+        ]
+      },
+      "floor_plan": {
+        "footprint_source": "wall_envelope_and_floor_slabs",
+        "footprint_unavailable_reason": null,
+        "envelope_closing_m": 0.02,
+        "envelope_elements": {
+          "walls": 306,
+          "IfcColumn": 28
+        },
+        "footprint_parts_m2": {
+          "wall_envelope": 705.815,
+          "floor_slabs": 75.701,
+          "floor_slab_count": 36,
+          "slabs_only": 12.055,
+          "wall_envelope_only": 642.169
+        },
+        "footprint": {
+          "area_m2": 717.871,
+          "components": 20,
+          "holes": 0
+        },
+        "walls_block_at_any_height": true,
+        "obstacles_used": {
+          "walls": 306,
+          "obstacles": 28
+        },
+        "excluded_not_spanning_walking_height": {
+          "walls": 0,
+          "obstacles": 0,
+          "openings": 0
+        },
+        "door_cuts": {
+          "door_filled_opening": 41
+        },
+        "doors_without_cut": [],
+        "doorways_still_blocked": [
+          {
+            "door_global_id": "2WNXZA8VefcetsuL636PGK",
+            "covered_fraction": 0.996,
+            "blocking_elements": [
+              "343cal2$DQKQHvruKI9pAV",
+              "1oe5_0Z_iHXEOaFNzVFLkT"
+            ]
+          },
+          {
+            "door_global_id": "2A2KCcq0YiCMFJrv_JGnz2",
+            "covered_fraction": 0.997,
+            "blocking_elements": [
+              "3usWPpW1_K$TExFCvLR1mj",
+              "07QwHUoSVbK_33mWt4F51c"
+            ]
+          },
+          {
+            "door_global_id": "20GBoz8UpZKIQxQNSvOPy9",
+            "covered_fraction": 0.996,
+            "blocking_elements": [
+              "3usWPpW1_K$TExFCvLR1mj",
+              "07QwHUoSVbK_33mWt4F51c"
+            ]
+          },
+          {
+            "door_global_id": "27S3Be6DSEYKyV_F6voeUb",
+            "covered_fraction": 1.0,
+            "blocking_elements": [
+              "2duZRju_Rw6CzbYw0GHHNB"
+            ]
+          }
+        ],
+        "walkable": {
+          "area_m2": 547.267,
+          "components": 44,
+          "holes": 0,
+          "repaired": false,
+          "slivers_removed": 40,
+          "sliver_area_m2": 6.6659,
+          "thin_removed": 0,
+          "thin_area_m2": 0,
+          "area_lost_vs_footprint_m2": 170.604,
+          "area_lost_pct": 23.77
+        },
+        "spaces_comparison": {
+          "spaces_area_m2": 1837.214,
+          "spaces_area_outside_footprint_m2": 1158.232,
+          "footprint_area_not_in_spaces_m2": 38.889
+        }
+      },
+      "network": {
+        "pygeoops_version": "0.6.0",
+        "room_rule": {
+          "min_rectangularity": 0.85,
+          "max_aspect": 3.0
+        },
+        "corridor_parameters": {
+          "densify_distance": 0.25,
+          "min_branch_length": 2.0,
+          "simplifytolerance": 0.1,
+          "spur_half_width_factor": 1.5,
+          "spur_max_half_width": 4.0,
+          "min_clear_width": 1.0,
+          "loop_max_area_m2": 20.0,
+          "parallel_offset": 1.5
+        },
+        "runtime_s": 0.25,
+        "region_split": {
+          "repaired": false,
+          "slivers_removed": 10,
+          "sliver_area_m2": 1.4377,
+          "thin_removed": 0,
+          "thin_area_m2": 0
+        },
+        "regions": {
+          "corridor": 9,
+          "room": 32
+        },
+        "room_area_m2": 361.088,
+        "corridor_area_m2": 182.073,
+        "corridor_status": {
+          "ok": 4,
+          "empty": 5
+        },
+        "centreline_components": 4,
+        "centreline_length_m": 36.123,
+        "room_nodes": 32,
+        "doors_by_status": {
+          "open": 25,
+          "blocked": 16
+        },
+        "doors_by_adjacent_region_count": {
+          "1": 22,
+          "0": 18,
+          "2": 1
+        },
+        "regions_without_doors": [
+          "R001",
+          "R008",
+          "R015",
+          "R016",
+          "R017",
+          "R018",
+          "R019",
+          "R020",
+          "R021",
+          "R022",
+          "R023",
+          "R024",
+          "R025",
+          "R029",
+          "R030",
+          "R032",
+          "R038",
+          "R039",
+          "R040"
+        ],
+        "regions_without_doors_by_kind": {
+          "room": 14,
+          "corridor": 5
+        },
+        "corridors_failed_or_empty": [
+          {
+            "region_id": "R027",
+            "area_m2": 1.38,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R028",
+            "area_m2": 1.344,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R029",
+            "area_m2": 1.061,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R030",
+            "area_m2": 1.061,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R032",
+            "area_m2": 1.005,
+            "status": "empty",
+            "error": null
+          }
+        ]
+      },
+      "connectors": {
+        "max_snap_distance_m": 3.0,
+        "snap_width_margin_m": 1.0,
+        "connectors_over_base_limit_accepted": 0,
+        "doors_by_connection_status": {
+          "connected_one_side": 21,
+          "blocked_doorway": 16,
+          "no_adjacent_region": 3,
+          "unconnected": 1
+        },
+        "connectors_by_kind_status": {
+          "room_spoke:ok": 18,
+          "corridor_snap:ok": 3,
+          "corridor_snap:no_centreline": 2
+        },
+        "corridor_snap_distance_m": {
+          "mean": 2.444,
+          "max": 2.581
+        },
+        "connectors_too_long": [],
+        "connectors_crossing_non_walkable": [],
+        "door_access_points_outside_walkable": [
+          "1hkQdJrs6YXXPiKOFQeQdK",
+          "204e5YBSP2_5pgEoxCYUfK",
+          "0o69aDjoMdLH_GGhhzUD5i",
+          "1aq5cxuq$zqSLYDcOs2BNt",
+          "2xFVYVORzKimyKhr$qMBic",
+          "16vn86IjUdIH8PxMrGnV_h",
+          "06ERJkth$tL13H2HXJEnuu",
+          "0v6n$rQBgdCGRUusPWMn30",
+          "2KcGPIXNYOm1mqNKQ4c5r6",
+          "3Z49FACUnPr52FuEhbimKR",
+          "1XPV1C17ab$WCQdQRnR7AR",
+          "02BXtlTxvnb95cD_iguG2Z",
+          "0jhMxCyZEEcvJOiDedMy5j",
+          "15a4lmUleldSVUqEOA2GYW",
+          "3XTMvol7K6NN$YEBhfIbkp",
+          "27S3Be6DSEYKyV_F6voeUb",
+          "2NktdiCVqoPbgvwIFa4iUF"
+        ],
+        "door_access_point_adjustment_max_m": 0.376,
+        "unconnected_doors": [
+          {
+            "door_global_id": "1hkQdJrs6YXXPiKOFQeQdK",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "204e5YBSP2_5pgEoxCYUfK",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "0o69aDjoMdLH_GGhhzUD5i",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "1aq5cxuq$zqSLYDcOs2BNt",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "2xFVYVORzKimyKhr$qMBic",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "3bKbHT3hktI4gkU$pGbdXn",
+            "status": "no_adjacent_region"
+          },
+          {
+            "door_global_id": "16vn86IjUdIH8PxMrGnV_h",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "0xjXwvd1zKoYHs9f06TRsQ",
+            "status": "no_adjacent_region"
+          },
+          {
+            "door_global_id": "06ERJkth$tL13H2HXJEnuu",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "0v6n$rQBgdCGRUusPWMn30",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "2KcGPIXNYOm1mqNKQ4c5r6",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "3Z49FACUnPr52FuEhbimKR",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "1XPV1C17ab$WCQdQRnR7AR",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "02BXtlTxvnb95cD_iguG2Z",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "0jhMxCyZEEcvJOiDedMy5j",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "15a4lmUleldSVUqEOA2GYW",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "3XTMvol7K6NN$YEBhfIbkp",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "27S3Be6DSEYKyV_F6voeUb",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "3hwZUOPixF$tTtgbTVbUud",
+            "status": "no_adjacent_region"
+          },
+          {
+            "door_global_id": "2NktdiCVqoPbgvwIFa4iUF",
+            "status": "unconnected"
+          }
+        ],
+        "lifts": {
+          "access_point_candidates": 0,
+          "identification": {},
+          "by_connection_status": {}
+        },
+        "corridor_regions_without_connectors": [
+          "R008",
+          "R016"
+        ],
+        "network_components": 22,
+        "network_components_with_doors": 20,
+        "largest_component_doors": 2,
+        "connected_doors": 21
+      }
+    },
+    "144B": {
+      "mode": "building",
+      "storey": "144B-1st STOREY",
+      "extraction": {
+        "counts": {
+          "walls": 336,
+          "slabs": 42,
+          "spaces": 114,
+          "doors": 38,
+          "openings": 62,
+          "stairs": 28,
+          "stair_flights": 89,
+          "obstacles": 37,
+          "lifts": 6
+        },
+        "walls_by_classification": {
+          "unknown": 336
+        },
+        "doors_by_host_status": {
+          "opening_and_host": 36,
+          "no_fills_relationship": 2
+        },
+        "doors_host_on_other_storey": [],
+        "openings_by_filling": {
+          "unfilled": 12,
+          "window": 14,
+          "door": 36
+        },
+        "slab_floor_candidates": 42,
+        "stairs_top_level": 17,
+        "lifts_explicit": 0,
+        "lifts_label_only_by_role": {
+          "other": 6
+        },
+        "lift_access_point_candidates": 0,
+        "placement_z_window_m": [
+          8.0,
+          12.8
+        ],
+        "placement_z_outside_storey": {
+          "walls": [
+            {
+              "global_id": "2MEL$FSCU7vuVTce8EKUEk",
+              "entity": "IfcWall",
+              "name": "SW - 207",
+              "placement_z_m": 12.85
+            },
+            {
+              "global_id": "1fyLZ1rzEbkTas8nVKGxcO",
+              "entity": "IfcWall",
+              "name": "SW - 207",
+              "placement_z_m": 12.85
+            },
+            {
+              "global_id": "0PtlDv9PgCKwgzA7z$06N_",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "2sN5LItAYMhHq4ROO96tgY",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "1IYd6hUhMLl7Lal265GWnt",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "0cI8sUxkRZEtiX5ymc1_IL",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "0qROfgI5No5ugETF161RsL",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 6.175
+            },
+            {
+              "global_id": "3FWA5MaD1HGy3nfLANR_sI",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "0pSE9REgLGarUFY7KjlK5H",
+              "entity": "IfcWall",
+              "name": "SW - 197",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "14FFlL5ZlHKPKkT5ASKcRE",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "1F4zqRhx6$YITya2nyAZIi",
+              "entity": "IfcWall",
+              "name": "SW - 197",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "1Ak8Ra$hccmyPuZ2_jxN$r",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "0Ub3DmLLK5XpKTSMA7T2kU",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "2g50Ub_zrRw4c3rnu4MBfC",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 5.1
+            }
+          ],
+          "slabs": [
+            {
+              "global_id": "1SFk1u0sjoscgC$W75lWyv",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 7.95
+            },
+            {
+              "global_id": "367D2VvbMkZTKOiu8mPJTs",
+              "entity": "IfcSlab",
+              "name": "LEAN CONCRETE",
+              "placement_z_m": 4.75
+            },
+            {
+              "global_id": "0C$Cc7mfEG9pEWWGPgnBde",
+              "entity": "IfcSlab",
+              "name": "LEAN CONCRETE",
+              "placement_z_m": 6.25
+            },
+            {
+              "global_id": "067U9l2_8GEGxkodomSCQv",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 5.2
+            },
+            {
+              "global_id": "09xCbDUWOcGAS3$AgsVs7T",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 5.1
+            },
+            {
+              "global_id": "0W04j1rAcLKiW7gPIZSz3g",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 6.5
+            }
+          ],
+          "spaces": [
+            {
+              "global_id": "3GX7w8DFSjCN0vO2qVb$Yu",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "2zIHgzjkqJd4HJDH1zy4Ej",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.95
+            },
+            {
+              "global_id": "35jyCb$iQ5tXrsIRyPXtrM",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.95
+            },
+            {
+              "global_id": "1_CS24vx_Oaw6D4gsWkJJE",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "2Abillqrg995o6BUYddpzD",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "1BzulpjJ27Qzx6RdV5MRBJ",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "1R_Ar8QGLr20rJx9Pq4JvI",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "0R$mzDiych9D7AMU0uVFZz",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "3Fl0d5HZPpq_zR$CufOW8o",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "0kaKy4FyXtHmk91IlgNRbM",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            },
+            {
+              "global_id": "3$nvmLya90a6eGIxGNmsss",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 12.9
+            }
+          ],
+          "stairs": [
+            {
+              "global_id": "0MwAd_IKPyh1FX9iiX45_9",
+              "entity": "IfcStair",
+              "name": "KERB",
+              "placement_z_m": 13.075
+            },
+            {
+              "global_id": "3js$sKTZSLDogEhfd5MkRu",
+              "entity": "IfcStair",
+              "name": "KERB",
+              "placement_z_m": 13.075
+            }
+          ],
+          "stair_flights": [
+            {
+              "global_id": "2FS$9LTwGNfiHpslaZ9PdQ",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 12.95
+            },
+            {
+              "global_id": "0qO1oTY5I13PK1rUKMywsC",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 13.125
+            },
+            {
+              "global_id": "1cYVCk5zUZIkRHYfzTwLEn",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 13.3
+            },
+            {
+              "global_id": "3N8_$Kesx8VfemoF0__Pkm",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 12.95
+            },
+            {
+              "global_id": "1V_fmelKatMPOedxehk2Bw",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 13.125
+            },
+            {
+              "global_id": "12OxcReGAmLtAnohlUpWz3",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 13.3
+            },
+            {
+              "global_id": "3duGM0YZsJ1Sv6mI3YNR3_",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 12.95
+            },
+            {
+              "global_id": "2VDDE217e20lqzlIvfzKNJ",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 13.125
+            },
+            {
+              "global_id": "16VcQF$0eBiF6vgoD9PikH",
+              "entity": "IfcStairFlight",
+              "name": "TREAD ",
+              "placement_z_m": 13.3
+            }
+          ],
+          "obstacles": [
+            {
+              "global_id": "1vw_du8Q9huKE9dugUDbVV",
+              "entity": "IfcColumn",
+              "name": "COL",
+              "placement_z_m": 7.95
+            },
+            {
+              "global_id": "01giWfCGWZbXM2rEIlMVPH",
+              "entity": "IfcColumn",
+              "name": "COL",
+              "placement_z_m": 7.95
+            },
+            {
+              "global_id": "22fwc1vTxDXdRiEBoZh7kv",
+              "entity": "IfcColumn",
+              "name": "COL  ",
+              "placement_z_m": 7.95
+            }
+          ]
+        },
+        "inventory_mismatches": []
+      },
+      "geometry": {
+        "coordinate_frame": "IfcOpenShell world XY, metres (local project coordinates)",
+        "walking_height_z_m": 9.5,
+        "status_by_category": {
+          "slabs": {
+            "ok": 42
+          },
+          "spaces": {
+            "ok": 114
+          },
+          "walls": {
+            "ok": 335,
+            "empty_footprint": 1
+          },
+          "obstacles": {
+            "ok": 37
+          },
+          "openings": {
+            "ok": 62
+          },
+          "doors": {
+            "ok": 38
+          },
+          "stairs": {
+            "ok": 24,
+            "no_representation": 4
+          },
+          "stair_flights": {
+            "ok": 89
+          },
+          "lifts": {
+            "ok": 6
+          }
+        },
+        "not_covering_walking_height": {
+          "slabs": 42,
+          "spaces": 17,
+          "walls": 61,
+          "obstacles": 4,
+          "openings": 14,
+          "doors": 0,
+          "stairs": 21,
+          "stair_flights": 86,
+          "lifts": 6
+        },
+        "geometry_repairs": [],
+        "door_width_check": {
+          "compared": 38,
+          "median_axis_minus_overall_width_m": 0.00013522784956010447,
+          "offset_counts_m": {
+            "0.0": 38
+          },
+          "outliers": []
+        },
+        "bounds_xy_m": [
+          26209.34,
+          29689.917,
+          26261.307,
+          29726.919
+        ]
+      },
+      "floor_plan": {
+        "footprint_source": "wall_envelope_and_floor_slabs",
+        "footprint_unavailable_reason": null,
+        "envelope_closing_m": 0.02,
+        "envelope_elements": {
+          "walls": 335,
+          "IfcColumn": 33
+        },
+        "footprint_parts_m2": {
+          "wall_envelope": 613.94,
+          "floor_slabs": 1392.0,
+          "floor_slab_count": 42,
+          "slabs_only": 802.786,
+          "wall_envelope_only": 24.726
+        },
+        "footprint": {
+          "area_m2": 1416.724,
+          "components": 1,
+          "holes": 10
+        },
+        "walls_block_at_any_height": true,
+        "obstacles_used": {
+          "walls": 335,
+          "obstacles": 33
+        },
+        "excluded_not_spanning_walking_height": {
+          "walls": 0,
+          "obstacles": 4,
+          "openings": 0
+        },
+        "door_cuts": {
+          "door_filled_opening": 36
+        },
+        "doors_without_cut": [
+          {
+            "global_id": "2Z7kDFhqVJk53Rl5LhDCz$",
+            "reason": "no_fills_relationship"
+          },
+          {
+            "global_id": "1x6TO6Wm4Cq5yCjeIDS_2_",
+            "reason": "no_fills_relationship"
+          }
+        ],
+        "doorways_still_blocked": [],
+        "walkable": {
+          "area_m2": 1224.981,
+          "components": 27,
+          "holes": 32,
+          "repaired": false,
+          "slivers_removed": 31,
+          "sliver_area_m2": 2.5842,
+          "thin_removed": 2,
+          "thin_area_m2": 4.0184,
+          "area_lost_vs_footprint_m2": 191.743,
+          "area_lost_pct": 13.53
+        },
+        "spaces_comparison": {
+          "spaces_area_m2": 1311.831,
+          "spaces_area_outside_footprint_m2": 37.955,
+          "footprint_area_not_in_spaces_m2": 142.848
+        }
+      },
+      "network": {
+        "pygeoops_version": "0.6.0",
+        "room_rule": {
+          "min_rectangularity": 0.85,
+          "max_aspect": 3.0
+        },
+        "corridor_parameters": {
+          "densify_distance": 0.25,
+          "min_branch_length": 2.0,
+          "simplifytolerance": 0.1,
+          "spur_half_width_factor": 1.5,
+          "spur_max_half_width": 4.0,
+          "min_clear_width": 1.0,
+          "loop_max_area_m2": 20.0,
+          "parallel_offset": 1.5
+        },
+        "runtime_s": 2.26,
+        "region_split": {
+          "repaired": false,
+          "slivers_removed": 23,
+          "sliver_area_m2": 4.7933,
+          "thin_removed": 1,
+          "thin_area_m2": 0.766
+        },
+        "regions": {
+          "corridor": 4,
+          "room": 32
+        },
+        "room_area_m2": 309.916,
+        "corridor_area_m2": 904.818,
+        "corridor_status": {
+          "fragmented": 1,
+          "ok": 2,
+          "empty": 1
+        },
+        "centreline_components": 16,
+        "centreline_length_m": 277.014,
+        "room_nodes": 32,
+        "doors_by_status": {
+          "open": 36
+        },
+        "doors_by_adjacent_region_count": {
+          "2": 13,
+          "1": 23
+        },
+        "regions_without_doors": [
+          "R001",
+          "R002",
+          "R006",
+          "R008",
+          "R009",
+          "R011",
+          "R012",
+          "R013",
+          "R014",
+          "R015",
+          "R016",
+          "R018",
+          "R019",
+          "R020",
+          "R021",
+          "R022",
+          "R023",
+          "R024",
+          "R025",
+          "R026",
+          "R032",
+          "R033"
+        ],
+        "regions_without_doors_by_kind": {
+          "room": 20,
+          "corridor": 2
+        },
+        "corridors_failed_or_empty": [
+          {
+            "region_id": "R026",
+            "area_m2": 1.259,
+            "status": "empty",
+            "error": null
+          }
+        ]
+      },
+      "connectors": {
+        "max_snap_distance_m": 3.0,
+        "snap_width_margin_m": 1.0,
+        "connectors_over_base_limit_accepted": 3,
+        "doors_by_connection_status": {
+          "connected": 11,
+          "connected_one_side": 22,
+          "partial": 2,
+          "unconnected": 1
+        },
+        "connectors_by_kind_status": {
+          "corridor_snap:ok": 34,
+          "room_spoke:ok": 12,
+          "corridor_snap:too_long": 3
+        },
+        "corridor_snap_distance_m": {
+          "mean": 1.806,
+          "max": 7.598
+        },
+        "connectors_too_long": [
+          {
+            "source_global_id": "1mULD85He2Hgy7wbxz9bSS",
+            "distance_m": 5.953,
+            "snap_limit_m": 4.504
+          },
+          {
+            "source_global_id": "2B6KESOXMaGdH1t8yDJqnh",
+            "distance_m": 7.598,
+            "snap_limit_m": 4.504
+          },
+          {
+            "source_global_id": "3aEVBOm7Wlv1R5D$JiYURQ",
+            "distance_m": 5.983,
+            "snap_limit_m": 4.504
+          }
+        ],
+        "connectors_crossing_non_walkable": [
+          {
+            "source_global_id": "1mULD85He2Hgy7wbxz9bSS",
+            "kind": "corridor_snap",
+            "length_m": 0.196
+          },
+          {
+            "source_global_id": "1mULD85He2Hgy7wbxz9bSS",
+            "kind": "room_spoke",
+            "length_m": 0.108
+          },
+          {
+            "source_global_id": "2B6KESOXMaGdH1t8yDJqnh",
+            "kind": "corridor_snap",
+            "length_m": 0.204
+          },
+          {
+            "source_global_id": "2dH_QnrIWC_RF8wUOSLDQl",
+            "kind": "corridor_snap",
+            "length_m": 0.844
+          },
+          {
+            "source_global_id": "2dH_QnrIWC_RF8wUOSLDQl",
+            "kind": "room_spoke",
+            "length_m": 0.113
+          },
+          {
+            "source_global_id": "3VGVPtOcKMe00L6ICtaIs3",
+            "kind": "corridor_snap",
+            "length_m": 0.227
+          },
+          {
+            "source_global_id": "29lWVo_ZO8BsWxgUhVNaJ2",
+            "kind": "corridor_snap",
+            "length_m": 0.411
+          },
+          {
+            "source_global_id": "29lWVo_ZO8BsWxgUhVNaJ2",
+            "kind": "room_spoke",
+            "length_m": 0.098
+          },
+          {
+            "source_global_id": "3aEVBOm7Wlv1R5D$JiYURQ",
+            "kind": "corridor_snap",
+            "length_m": 0.197
+          },
+          {
+            "source_global_id": "3aEVBOm7Wlv1R5D$JiYURQ",
+            "kind": "corridor_snap",
+            "length_m": 0.106
+          },
+          {
+            "source_global_id": "3z$YvsLmPmikmGlg8A0Aq0",
+            "kind": "corridor_snap",
+            "length_m": 0.101
+          },
+          {
+            "source_global_id": "08x9ebf2DSItn5BD5GPqCC",
+            "kind": "corridor_snap",
+            "length_m": 0.408
+          },
+          {
+            "source_global_id": "01cZh37OQpkme8M$E5Vcjt",
+            "kind": "corridor_snap",
+            "length_m": 0.116
+          },
+          {
+            "source_global_id": "3JHAeXUAdorEUUALksgQju",
+            "kind": "corridor_snap",
+            "length_m": 0.123
+          }
+        ],
+        "door_access_points_outside_walkable": [],
+        "door_access_point_adjustment_max_m": 0.203,
+        "unconnected_doors": [
+          {
+            "door_global_id": "1mULD85He2Hgy7wbxz9bSS",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "2B6KESOXMaGdH1t8yDJqnh",
+            "status": "unconnected"
+          },
+          {
+            "door_global_id": "3aEVBOm7Wlv1R5D$JiYURQ",
+            "status": "partial"
+          }
+        ],
+        "lifts": {
+          "access_point_candidates": 0,
+          "identification": {},
+          "by_connection_status": {}
+        },
+        "corridor_regions_without_connectors": [
+          "R002"
+        ],
+        "network_components": 17,
+        "network_components_with_doors": 5,
+        "largest_component_doors": 27,
+        "connected_doors": 33
+      }
+    },
+    "145A": {
+      "mode": "building",
+      "storey": "145A-1st STOREY",
+      "extraction": {
+        "counts": {
+          "walls": 376,
+          "slabs": 49,
+          "spaces": 104,
+          "doors": 37,
+          "openings": 59,
+          "stairs": 6,
+          "stair_flights": 41,
+          "obstacles": 46,
+          "lifts": 6
+        },
+        "walls_by_classification": {
+          "unknown": 376
+        },
+        "doors_by_host_status": {
+          "opening_and_host": 36,
+          "no_fills_relationship": 1
+        },
+        "doors_host_on_other_storey": [],
+        "openings_by_filling": {
+          "door": 36,
+          "window": 13,
+          "unfilled": 10
+        },
+        "slab_floor_candidates": 49,
+        "stairs_top_level": 5,
+        "lifts_explicit": 0,
+        "lifts_label_only_by_role": {
+          "other": 6
+        },
+        "lift_access_point_candidates": 0,
+        "placement_z_window_m": [
+          8.35,
+          13.15
+        ],
+        "placement_z_outside_storey": {
+          "walls": [
+            {
+              "global_id": "3eF$FDjm52dveZwmevC6VZ",
+              "entity": "IfcWall",
+              "name": "SW - 206",
+              "placement_z_m": 8.043
+            },
+            {
+              "global_id": "2NxLWugVn6wABlDjE3c8pf",
+              "entity": "IfcWall",
+              "name": "SW - 206",
+              "placement_z_m": 8.043
+            },
+            {
+              "global_id": "0xhc32WM93l9R_gvkI$58Y",
+              "entity": "IfcWall",
+              "name": "SW - 206",
+              "placement_z_m": 8.063
+            },
+            {
+              "global_id": "1zZDc7OPRLPMQBP1kph8WG",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 6.75
+            },
+            {
+              "global_id": "1jtj7X80rcc_o4K7rWxWAj",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "0272TvWZCdv8USRa4om9Zb",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 6.75
+            },
+            {
+              "global_id": "2MK21GFdDtQ0jLMlbkE82J",
+              "entity": "IfcWall",
+              "name": "SW - 207",
+              "placement_z_m": 13.2
+            },
+            {
+              "global_id": "1ej$SY96EZR2uNMbS1sSgD",
+              "entity": "IfcWall",
+              "name": "SW - 207",
+              "placement_z_m": 13.2
+            },
+            {
+              "global_id": "1bWs5s4TlOViSXYmzvuyd9",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 13.25
+            },
+            {
+              "global_id": "0yy_HWlZOkvl8YSGk3yZkn",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 13.25
+            },
+            {
+              "global_id": "0pp8Q81V3HvZKqUl8IyLNh",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 13.25
+            },
+            {
+              "global_id": "1j1gkublMirx_NCroJwf3R",
+              "entity": "IfcWall",
+              "name": "SW - 203",
+              "placement_z_m": 13.25
+            },
+            {
+              "global_id": "2XtdTTxMyZaUoRlTnVHZKk",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "1HcMDhLDnHjrX7YRaodjmL",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 6.525
+            },
+            {
+              "global_id": "2pCFtUYl5moGRY3AAW4Gqb",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "0khFVpB_gF6G113O5x3KSK",
+              "entity": "IfcWall",
+              "name": "SW - 198",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "1pl6pYbPXwJPYs7mJ6k1iy",
+              "entity": "IfcWall",
+              "name": "SW - 197",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "3mazSIDiX2mb35HLDeCc9Q",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "2TlZgn3g_VOBKDUUufEZYh",
+              "entity": "IfcWall",
+              "name": "SW - 197",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "2FDoTRukgFsDmPs0uS$Gri",
+              "entity": "IfcWall",
+              "name": "SW - 196",
+              "placement_z_m": 5.45
+            }
+          ],
+          "slabs": [
+            {
+              "global_id": "3Xp59O4OktQczWhvh9hbOt",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 5.45
+            },
+            {
+              "global_id": "0C6qcOq7mBnKaWUDTmBJ5J",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 6.85
+            },
+            {
+              "global_id": "3GzRapkjZAeDl98uh7MgKp",
+              "entity": "IfcSlab",
+              "name": "LEAN CONCRETE",
+              "placement_z_m": 6.6
+            },
+            {
+              "global_id": "39HhcDBGkn2Uu5gzBAzYyp",
+              "entity": "IfcSlab",
+              "name": "RC SLAB",
+              "placement_z_m": 5.55
+            }
+          ],
+          "spaces": [
+            {
+              "global_id": "13wgOTgLv9qeHVPtCEY3sy",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 8.163
+            },
+            {
+              "global_id": "15XRJUOavAkgTczSM61d2J",
+              "entity": "IfcSpace",
+              "name": "",
+              "placement_z_m": 8.163
+            }
+          ],
+          "stair_flights": [
+            {
+              "global_id": "2PF5LvMTfcQaPHgiFIDzh0",
+              "entity": "IfcStairFlight",
+              "name": "TREAD",
+              "placement_z_m": 13.3
+            },
+            {
+              "global_id": "1KfxG36dCHmuXCM$YmWdJF",
+              "entity": "IfcStairFlight",
+              "name": "TREAD",
+              "placement_z_m": 13.475
+            }
+          ]
+        },
+        "inventory_mismatches": []
+      },
+      "geometry": {
+        "coordinate_frame": "IfcOpenShell world XY, metres (local project coordinates)",
+        "walking_height_z_m": 9.85,
+        "status_by_category": {
+          "slabs": {
+            "ok": 49
+          },
+          "spaces": {
+            "ok": 104
+          },
+          "walls": {
+            "ok": 375,
+            "empty_footprint": 1
+          },
+          "obstacles": {
+            "ok": 46
+          },
+          "openings": {
+            "ok": 59
+          },
+          "doors": {
+            "ok": 37
+          },
+          "stairs": {
+            "ok": 4,
+            "no_representation": 2
+          },
+          "stair_flights": {
+            "ok": 41
+          },
+          "lifts": {
+            "ok": 6
+          }
+        },
+        "not_covering_walking_height": {
+          "slabs": 49,
+          "spaces": 4,
+          "walls": 68,
+          "obstacles": 0,
+          "openings": 14,
+          "doors": 1,
+          "stairs": 2,
+          "stair_flights": 39,
+          "lifts": 6
+        },
+        "geometry_repairs": [],
+        "door_width_check": {
+          "compared": 36,
+          "median_axis_minus_overall_width_m": 0.00041508475619803087,
+          "offset_counts_m": {
+            "0.0": 35,
+            "0.09": 1
+          },
+          "outliers": []
+        },
+        "bounds_xy_m": [
+          26127.882,
+          29702.989,
+          26184.914,
+          29748.202
+        ]
+      },
+      "floor_plan": {
+        "footprint_source": "wall_envelope_and_floor_slabs",
+        "footprint_unavailable_reason": null,
+        "envelope_closing_m": 0.02,
+        "envelope_elements": {
+          "walls": 375,
+          "IfcColumn": 46
+        },
+        "footprint_parts_m2": {
+          "wall_envelope": 700.994,
+          "floor_slabs": 1098.801,
+          "floor_slab_count": 49,
+          "slabs_only": 608.422,
+          "wall_envelope_only": 210.615
+        },
+        "footprint": {
+          "area_m2": 1309.432,
+          "components": 2,
+          "holes": 34
+        },
+        "walls_block_at_any_height": true,
+        "obstacles_used": {
+          "walls": 375,
+          "obstacles": 46
+        },
+        "excluded_not_spanning_walking_height": {
+          "walls": 0,
+          "obstacles": 0,
+          "openings": 0
+        },
+        "door_cuts": {
+          "door_filled_opening": 36
+        },
+        "doors_without_cut": [
+          {
+            "global_id": "3u4CQzXm$UXFwtp81rHITy",
+            "reason": "no_fills_relationship"
+          }
+        ],
+        "doorways_still_blocked": [
+          {
+            "door_global_id": "13aztKkG8esVJS_LQSmQ7_",
+            "covered_fraction": 1.0,
+            "blocking_elements": [
+              "1oZowqZQkaR9$82nRJ4zKr",
+              "0od2OwU6Pu1Qk$BQGehgWu"
+            ]
+          },
+          {
+            "door_global_id": "34kwkLfS5hheWrb3R2ulRm",
+            "covered_fraction": 0.598,
+            "blocking_elements": [
+              "2$cNnE8hgKCWX_SeSmGbhg",
+              "0AoVJkzbDKs5f8zFC2Pczs"
+            ]
+          },
+          {
+            "door_global_id": "1l1UscuPpzHDOZwva4femv",
+            "covered_fraction": 0.995,
+            "blocking_elements": [
+              "3NVW2W1w4TMeoG6PX$mn9K"
+            ]
+          }
+        ],
+        "walkable": {
+          "area_m2": 1112.936,
+          "components": 32,
+          "holes": 28,
+          "repaired": false,
+          "slivers_removed": 54,
+          "sliver_area_m2": 4.6643,
+          "thin_removed": 2,
+          "thin_area_m2": 1.3799,
+          "area_lost_vs_footprint_m2": 196.495,
+          "area_lost_pct": 15.01
+        },
+        "spaces_comparison": {
+          "spaces_area_m2": 1081.738,
+          "spaces_area_outside_footprint_m2": 86.955,
+          "footprint_area_not_in_spaces_m2": 314.649
+        }
+      },
+      "network": {
+        "pygeoops_version": "0.6.0",
+        "room_rule": {
+          "min_rectangularity": 0.85,
+          "max_aspect": 3.0
+        },
+        "corridor_parameters": {
+          "densify_distance": 0.25,
+          "min_branch_length": 2.0,
+          "simplifytolerance": 0.1,
+          "spur_half_width_factor": 1.5,
+          "spur_max_half_width": 4.0,
+          "min_clear_width": 1.0,
+          "loop_max_area_m2": 20.0,
+          "parallel_offset": 1.5
+        },
+        "runtime_s": 11.29,
+        "region_split": {
+          "repaired": false,
+          "slivers_removed": 12,
+          "sliver_area_m2": 2.3716,
+          "thin_removed": 3,
+          "thin_area_m2": 2.4867
+        },
+        "regions": {
+          "corridor": 9,
+          "room": 30
+        },
+        "room_area_m2": 262.191,
+        "corridor_area_m2": 834.158,
+        "corridor_status": {
+          "fragmented": 2,
+          "ok": 2,
+          "empty": 5
+        },
+        "centreline_components": 14,
+        "centreline_length_m": 289.377,
+        "room_nodes": 30,
+        "doors_by_status": {
+          "open": 35,
+          "blocked": 1
+        },
+        "doors_by_adjacent_region_count": {
+          "1": 23,
+          "0": 1,
+          "2": 12
+        },
+        "regions_without_doors": [
+          "R005",
+          "R007",
+          "R008",
+          "R009",
+          "R011",
+          "R012",
+          "R013",
+          "R014",
+          "R015",
+          "R016",
+          "R017",
+          "R019",
+          "R020",
+          "R021",
+          "R022",
+          "R023",
+          "R024",
+          "R025",
+          "R026",
+          "R027",
+          "R031",
+          "R032",
+          "R033",
+          "R036",
+          "R038"
+        ],
+        "regions_without_doors_by_kind": {
+          "corridor": 4,
+          "room": 21
+        },
+        "corridors_failed_or_empty": [
+          {
+            "region_id": "R025",
+            "area_m2": 1.623,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R029",
+            "area_m2": 1.321,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R030",
+            "area_m2": 1.32,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R031",
+            "area_m2": 1.171,
+            "status": "empty",
+            "error": null
+          },
+          {
+            "region_id": "R035",
+            "area_m2": 0.717,
+            "status": "empty",
+            "error": null
+          }
+        ]
+      },
+      "connectors": {
+        "max_snap_distance_m": 3.0,
+        "snap_width_margin_m": 1.0,
+        "connectors_over_base_limit_accepted": 1,
+        "doors_by_connection_status": {
+          "connected_one_side": 23,
+          "blocked_doorway": 1,
+          "connected": 5,
+          "partial": 7
+        },
+        "connectors_by_kind_status": {
+          "corridor_snap:ok": 31,
+          "room_spoke:ok": 9,
+          "corridor_snap:too_long": 2,
+          "corridor_snap:no_centreline": 5
+        },
+        "corridor_snap_distance_m": {
+          "mean": 1.514,
+          "max": 5.973
+        },
+        "connectors_too_long": [
+          {
+            "source_global_id": "3IVIA$VBsZRO43BwE00pD_",
+            "distance_m": 5.921,
+            "snap_limit_m": 5.564
+          },
+          {
+            "source_global_id": "2KFPpgGAAamdGH9_e$7PFU",
+            "distance_m": 5.973,
+            "snap_limit_m": 5.564
+          }
+        ],
+        "connectors_crossing_non_walkable": [
+          {
+            "source_global_id": "18E$6sokHGCi7eLLpURpnM",
+            "kind": "room_spoke",
+            "length_m": 0.098
+          },
+          {
+            "source_global_id": "1nYfS9ZxiYi4oSU3asVrt7",
+            "kind": "corridor_snap",
+            "length_m": 0.102
+          },
+          {
+            "source_global_id": "3IVIA$VBsZRO43BwE00pD_",
+            "kind": "corridor_snap",
+            "length_m": 0.198
+          },
+          {
+            "source_global_id": "3IVIA$VBsZRO43BwE00pD_",
+            "kind": "room_spoke",
+            "length_m": 0.101
+          },
+          {
+            "source_global_id": "2KFPpgGAAamdGH9_e$7PFU",
+            "kind": "corridor_snap",
+            "length_m": 0.196
+          },
+          {
+            "source_global_id": "2KFPpgGAAamdGH9_e$7PFU",
+            "kind": "room_spoke",
+            "length_m": 0.102
+          },
+          {
+            "source_global_id": "0H11EKEoDwqcZ4lxDBBtHZ",
+            "kind": "corridor_snap",
+            "length_m": 0.467
+          },
+          {
+            "source_global_id": "0H11EKEoDwqcZ4lxDBBtHZ",
+            "kind": "room_spoke",
+            "length_m": 0.101
+          },
+          {
+            "source_global_id": "3tqsNPMA89JmDW8_j$kyg2",
+            "kind": "corridor_snap",
+            "length_m": 0.102
+          },
+          {
+            "source_global_id": "1VXHEdSvDQ3vE3_WogCZ9D",
+            "kind": "corridor_snap",
+            "length_m": 0.428
+          },
+          {
+            "source_global_id": "0lxTaDksrBXQylrP5CTvCy",
+            "kind": "corridor_snap",
+            "length_m": 0.098
+          },
+          {
+            "source_global_id": "26nvml431Ic1VjRt$Ytl_v",
+            "kind": "corridor_snap",
+            "length_m": 0.398
+          },
+          {
+            "source_global_id": "37OnZLBHSn3NTy9Qql$g1Q",
+            "kind": "corridor_snap",
+            "length_m": 0.166
+          },
+          {
+            "source_global_id": "1l1UscuPpzHDOZwva4femv",
+            "kind": "corridor_snap",
+            "length_m": 0.36
+          },
+          {
+            "source_global_id": "2bN3tVuMurkoO5QafBr4Td",
+            "kind": "corridor_snap",
+            "length_m": 0.2
+          },
+          {
+            "source_global_id": "1zhtUDyrU9lyry1Bw81sLn",
+            "kind": "corridor_snap",
+            "length_m": 0.165
+          }
+        ],
+        "door_access_points_outside_walkable": [
+          "13aztKkG8esVJS_LQSmQ7_"
+        ],
+        "door_access_point_adjustment_max_m": 0.225,
+        "unconnected_doors": [
+          {
+            "door_global_id": "13aztKkG8esVJS_LQSmQ7_",
+            "status": "blocked_doorway"
+          },
+          {
+            "door_global_id": "3IVIA$VBsZRO43BwE00pD_",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "2KFPpgGAAamdGH9_e$7PFU",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "00XTGcu4B5uZA4O76ekTII",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "0Nc7HYDCti3R1c6AievU_w",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "0VirCM_uT_emPGnPuTLLH_",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "17WS83XNgUJ5bc4lE_83CB",
+            "status": "partial"
+          },
+          {
+            "door_global_id": "0sx_lutuOlxt7N42S0w$M6",
+            "status": "partial"
+          }
+        ],
+        "lifts": {
+          "access_point_candidates": 0,
+          "identification": {},
+          "by_connection_status": {}
+        },
+        "corridor_regions_without_connectors": [
+          "R005",
+          "R019"
+        ],
+        "network_components": 18,
+        "network_components_with_doors": 9,
+        "largest_component_doors": 16,
+        "connected_doors": 28
+      }
+    }
+  }
+}

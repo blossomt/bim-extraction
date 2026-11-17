@@ -100,7 +100,7 @@
     "inventory_mismatches": []
   },
   "geometry": {
-    "coordinate_frame": "IfcOpenShell world XY, metres (local project coordinates; not geographic)",
+    "coordinate_frame": "IfcOpenShell world XY, metres (local project coordinates)",
     "walking_height_z_m": 1.0,
     "status_by_category": {
       "slabs": {},
@@ -211,6 +211,7 @@
       "components": 1,
       "holes": 0
     },
+    "walls_block_at_any_height": true,
     "obstacles_used": {
       "walls": 278,
       "obstacles": 101
@@ -218,7 +219,7 @@
     "excluded_not_spanning_walking_height": {
       "walls": 0,
       "obstacles": 2,
-      "openings": 13
+      "openings": 0
     },
     "door_cuts": {
       "door_filled_opening": 114,
@@ -270,9 +271,12 @@
       "min_branch_length": 2.0,
       "simplifytolerance": 0.1,
       "spur_half_width_factor": 1.5,
-      "spur_max_half_width": 4.0
+      "spur_max_half_width": 4.0,
+      "min_clear_width": 1.0,
+      "loop_max_area_m2": 20.0,
+      "parallel_offset": 1.5
     },
-    "runtime_s": 0.81,
+    "runtime_s": 4.54,
     "region_split": {
       "repaired": false,
       "slivers_removed": 1,
@@ -287,10 +291,12 @@
     "room_area_m2": 2348.229,
     "corridor_area_m2": 3882.671,
     "corridor_status": {
-      "ok": 32
+      "ok": 28,
+      "fragmented": 1,
+      "empty": 3
     },
-    "centreline_components": 32,
-    "centreline_length_m": 1024.657,
+    "centreline_components": 30,
+    "centreline_length_m": 956.028,
     "room_nodes": 107,
     "doors_by_status": {
       "open": 118,
@@ -355,24 +361,43 @@
       "room": 39,
       "corridor": 9
     },
-    "corridors_failed_or_empty": []
+    "corridors_failed_or_empty": [
+      {
+        "region_id": "R135",
+        "area_m2": 3.687,
+        "status": "empty",
+        "error": null
+      },
+      {
+        "region_id": "R136",
+        "area_m2": 1.911,
+        "status": "empty",
+        "error": null
+      },
+      {
+        "region_id": "R137",
+        "area_m2": 1.911,
+        "status": "empty",
+        "error": null
+      }
+    ]
   },
   "connectors": {
     "max_snap_distance_m": 3.0,
     "snap_width_margin_m": 1.0,
-    "connectors_over_base_limit_accepted": 29,
+    "connectors_over_base_limit_accepted": 31,
     "doors_by_connection_status": {
       "connected": 104,
       "connected_one_side": 14,
       "blocked_doorway": 2
     },
     "connectors_by_kind_status": {
-      "corridor_snap:ok": 141,
-      "room_spoke:ok": 90
+      "corridor_snap:ok": 147,
+      "room_spoke:ok": 84
     },
     "corridor_snap_distance_m": {
-      "mean": 1.99,
-      "max": 7.101
+      "mean": 2.024,
+      "max": 7.106
     },
     "connectors_too_long": [],
     "connectors_crossing_non_walkable": [
@@ -382,9 +407,9 @@
         "length_m": 0.307
       },
       {
-        "source_global_id": "1IjDNnD1b6tenKMZR0qCT3",
+        "source_global_id": "1IjDNnD1b6tenKMZR0qCJ6",
         "kind": "corridor_snap",
-        "length_m": 0.135
+        "length_m": 0.124
       },
       {
         "source_global_id": "1IjDNnD1b6tenKMZR0qCIc",
@@ -400,6 +425,36 @@
         "source_global_id": "1IjDNnD1b6tenKMZR0qCIR",
         "kind": "room_spoke",
         "length_m": 0.148
+      },
+      {
+        "source_global_id": "1IjDNnD1b6tenKMZR0qHhm",
+        "kind": "corridor_snap",
+        "length_m": 0.307
+      },
+      {
+        "source_global_id": "1IjDNnD1b6tenKMZR0qHha",
+        "kind": "corridor_snap",
+        "length_m": 0.307
+      },
+      {
+        "source_global_id": "1IjDNnD1b6tenKMZR0qHgs",
+        "kind": "corridor_snap",
+        "length_m": 0.217
+      },
+      {
+        "source_global_id": "1IjDNnD1b6tenKMZR0qHgX",
+        "kind": "corridor_snap",
+        "length_m": 0.218
+      },
+      {
+        "source_global_id": "1IjDNnD1b6tenKMZR0qCDd",
+        "kind": "corridor_snap",
+        "length_m": 0.22
+      },
+      {
+        "source_global_id": "1IjDNnD1b6tenKMZR0qCDZ",
+        "kind": "corridor_snap",
+        "length_m": 0.218
       }
     ],
     "door_access_points_outside_walkable": [
@@ -433,12 +488,9 @@
       "R079",
       "R129",
       "R133",
-      "R134",
-      "R135",
-      "R136",
-      "R137"
+      "R134"
     ],
-    "network_components": 14,
+    "network_components": 9,
     "network_components_with_doors": 1,
     "largest_component_doors": 118,
     "connected_doors": 118
