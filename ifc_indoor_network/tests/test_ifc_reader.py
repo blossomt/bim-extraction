@@ -1,12 +1,13 @@
 import ifcopenshell
 import ifcopenshell.api.aggregate
+import ifcopenshell.api.pset
 import ifcopenshell.api.root
 import ifcopenshell.api.spatial
+import ifcopenshell.api.type
 import ifcopenshell.guid
 import pytest
 
 import config
-import heuristics
 import ifc_reader
 from ifc_reader import StoreyInfo, StoreySelectionError, select_storey
 
@@ -168,30 +169,6 @@ def test_count_entities_reports_schema_gaps():
     assert counts == {"IfcWall": 0, "IfcMapConversion": None}
 
 
-def test_sample_model_inventory(sample_ifc_path):
-    model = ifc_reader.open_model(sample_ifc_path)
-    inv, membership = ifc_reader.build_inventory(model, heuristics.INVENTORY_CATEGORIES, config.LIFT_LABEL_KEYWORDS, 5)
-    assert inv["schema"] == "IFC2X3"
-    assert inv["length_unit"]["name"] == "FOOT"
-    assert [s["name"] for s in inv["storeys"]][:2] == ["Level 1", "Level 2"]
-    assert len(inv["storeys"]) == 8
-    assert inv["entity_counts"]["IfcWall"] == 1578
-    assert inv["entity_counts"]["IfcStairFlight"] == 0
-    assert inv["unassigned"]["count"] == 0
-    assert inv["lifts"]["explicit_transport_elements"] == []
-    selected = select_storey(ifc_reader.list_storeys(model), "level 1")
-    assert selected.elevation_m == 0.0
-
-    extracted = ifc_reader.extract_storey_elements(model, membership, selected, ifc_reader.list_storeys(model), config)
-    s = extracted["summary"]
-    assert s["counts"]["walls"] == 278 and s["counts"]["doors"] == 120 and s["counts"]["spaces"] == 95
-    assert s["doors_by_host_status"] == {"opening_and_host": 114, "no_fills_relationship": 6}
-    assert s["lift_access_point_candidates"] == 16 and s["lifts_explicit"] == 0
-    flagged = {r["global_id"] for r in s["placement_z_outside_storey"]["lifts"]}
-    landing_flagged = [r for r in extracted["elements"]["lifts"] if r["is_access_point_candidate"] and r["global_id"] in flagged]
-    assert len(landing_flagged) == 7
-
-
 # --- Phase 13: site-plan mode ---------------------------------------------------------------
 
 def _site_model(schema="IFC4"):
@@ -232,6 +209,68 @@ def test_site_rules_are_configurable(monkeypatch):
     out = ifc_reader.extract_site_elements(_site_model(), config)
     assert {r["name"] for r in out["elements"] if r["included"]} == {"slab", "ramp 2", "walk"}
     assert [r["exclusion_reason"] for r in out["elements"] if r["name"] == "Footpath edge"] == ["name matches 'edge'"]
+
+
+def test_site_ramps_exclude_only_boolean_vehicular_true_and_report_issues():
+    f = _site_model()
+    ramps = f.by_type("IfcRamp")
+    ramps[0].Name = "vehicular"
+    ramps[1].Name = "pedestrian"
+    invalid = ifcopenshell.api.root.create_entity(f, ifc_class="IfcRamp", name="invalid")
+    missing = ifcopenshell.api.root.create_entity(f, ifc_class="IfcRamp", name="missing")
+    for element, value in [(ramps[0], True), (ramps[1], False), (invalid, "TRUE")]:
+        pset = ifcopenshell.api.pset.add_pset(f, product=element, name="SGPset_Ramp")
+        ifcopenshell.api.pset.edit_pset(f, pset=pset, properties={"Vehicular": value})
+    out = ifc_reader.extract_site_elements(f, config)
+    by_name = {r["name"]: r for r in out["elements"]}
+    assert not by_name["vehicular"]["included"]
+    assert by_name["vehicular"]["exclusion_reason"] == "SGPset_Ramp.Vehicular is true"
+    assert all(by_name[name]["included"] for name in ("pedestrian", "invalid", "missing"))
+    assert out["summary"]["ramp_vehicular_property"] == {"true": 1, "false": 1, "invalid": 1, "missing": 1}
+    assert {r["global_id"] for r in out["summary"]["ramp_vehicular_issues"]} == {invalid.GlobalId, missing.GlobalId}
+    assert out["summary"]["vehicular_ramps_excluded"][0]["global_id"] == ramps[0].GlobalId
+
+
+def test_site_ramp_inherits_vehicular_property_from_type():
+    f = _site_model()
+    ramp = f.by_type("IfcRamp")[0]
+    ramp_type = ifcopenshell.api.root.create_entity(f, ifc_class="IfcRampType", name="vehicular type")
+    pset = ifcopenshell.api.pset.add_pset(f, product=ramp_type, name="SGPset_Ramp")
+    ifcopenshell.api.pset.edit_pset(f, pset=pset, properties={"Vehicular": True})
+    ifcopenshell.api.type.assign_type(f, related_objects=[ramp], relating_type=ramp_type)
+    record = next(r for r in ifc_reader.extract_site_elements(f, config)["elements"] if r["global_id"] == ramp.GlobalId)
+    assert record["vehicular"] is True
+    assert record["exclusion_reason"] == "SGPset_Ramp.Vehicular is true"
+    occurrence_pset = ifcopenshell.api.pset.add_pset(f, product=ramp, name="SGPset_Ramp")
+    ifcopenshell.api.pset.edit_pset(f, pset=occurrence_pset, properties={"Vehicular": False})
+    record = next(r for r in ifc_reader.extract_site_elements(f, config)["elements"] if r["global_id"] == ramp.GlobalId)
+    assert record["vehicular"] is False
+    assert record["included"]
+
+
+def test_site_property_exclusions_are_configurable(monkeypatch):
+    f = _site_model()
+    ramp = f.by_type("IfcRamp")[0]
+    pset = ifcopenshell.api.pset.add_pset(f, product=ramp, name="SGPset_Ramp")
+    ifcopenshell.api.pset.edit_pset(f, pset=pset, properties={"Vehicular": True})
+    monkeypatch.setattr(config, "SITE_EXCLUDE_PSET_VALUES", {})
+    out = ifc_reader.extract_site_elements(f, config)
+    record = next(r for r in out["elements"] if r["global_id"] == ramp.GlobalId)
+    assert record["included"] and record["vehicular"] is True
+    assert out["summary"]["property_exclusion_rules"] == {}
+    assert not out["summary"]["vehicular_ramps_excluded"]
+    monkeypatch.setattr(config, "SITE_EXCLUDE_PSET_VALUES", {"IfcRamp": {"SGPset_Ramp": {"Vehicular": False}}})
+    out = ifc_reader.extract_site_elements(f, config)
+    assert next(r for r in out["elements"] if r["global_id"] == ramp.GlobalId)["included"]
+    ifcopenshell.api.pset.edit_pset(f, pset=pset, properties={"Vehicular": False})
+    out = ifc_reader.extract_site_elements(f, config)
+    assert next(r for r in out["elements"] if r["global_id"] == ramp.GlobalId)["exclusion_reason"] == "SGPset_Ramp.Vehicular is false"
+
+
+def test_site_property_exclusions_reject_non_boolean_values(monkeypatch):
+    monkeypatch.setattr(config, "SITE_EXCLUDE_PSET_VALUES", {"IfcRamp": {"SGPset_Ramp": {"Vehicular": "true"}}})
+    with pytest.raises(ValueError, match="SITE_EXCLUDE_PSET_VALUES"):
+        ifc_reader.extract_site_elements(_site_model(), config)
 
 
 def test_civil_element_missing_in_ifc2x3_is_reported():

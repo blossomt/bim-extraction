@@ -109,13 +109,14 @@ Each phase ends with runnable code, tests passing, and an inspected output. Do n
 
 ### Phase 13 — Precinct site-plan mode
 - **Depends on**: Phases 1–7 and 12. Independent of Phases 8 and 10.
+- **Site rule update (2026-12-02)**: exclude ramps whose `SGPset_Ramp.Vehicular` is boolean true, report missing/invalid values, and expand footprints using configurable `SITE_BUFFER_M` (default 0.2 m) before union per elevation band. Restore site centreline pruning, except the expensive parallel-leaf pass; building-mode pruning is unchanged.
 - **Scope**: second extraction mode for precinct site-plan IFCs. The whole model is processed with no storey selection. Walkable elements are `IfcRamp`, `IfcSlab` and `IfcCivilElement`, and the network is a centreline through their union. No door, room or lift logic.
-  - **Mode switch**: `main.py --mode {building,site}`, default `building`. Site mode rejects `--storey`, `--storey-id` and `--list-storeys` (exit 2). A new `run_site_pipeline` sits next to `run_storey_pipeline` and writes `inventory.json`, `summary.json`, `site_plan.html` and an optional 3D view.
+  - **Mode switch**: `main.py --mode {building,site}`, default `building`. Site mode rejects `--storey`, `--storey-id` and `--list-storeys` (exit 2). A new `run_site_pipeline` sits next to `run_storey_pipeline` and writes `inventory.json`, `summary.json` and `site_plan.html`.
   - **Config-driven rules**: `config.py` gets `SITE_ELEMENT_RULES` (class → `None` for every element, or a list of `PredefinedType`/`ObjectType` labels; default `IfcRamp: None`, `IfcCivilElement: ["FOOTPATH"]`; `IfcSlab` is not selected), `SITE_EXCLUDE_NAME_PATTERNS` and `SITE_MIN_CLEAR_WIDTH_M`. One generic filter applies them, so adding a class or label needs no code change. (Revised after the first site run: slabs on the sample were all `NOTDEFINED` and the civil elements carry their category in `ObjectType`, e.g. `FOOTPATH`, `INTERNALDRAIN`, `DRIVEWAY`.) Tuned constants go in `heuristics.py`. `IfcRamp` and `IfcCivilElement` are added to `INVENTORY_CATEGORIES`.
   - **`ifc_reader`** (semantics only): `extract_site_elements(model, config)` over the whole model. It records type, `PredefinedType`, name and GlobalId, plus included/excluded and the reason. `IfcCivilElement` exists only in IFC4X3, so it is guarded like `elements()` and reported as "type not in schema" on other schemas. No storey assignment is made, which is a documented exception to the storey-membership rule.
   - **`geometry_processing`**: `extract_site_geometry` reuses `iterate_meshes`, `mesh_footprint`, `polygonal_part`, `clean_polygons` and `fill_outer_rings`. It takes the full XY projection of each mesh (not the walking-height cut of `_element_footprint`) and unions the footprints. Per-element Z range is kept for the report. Overlaps at different elevations (bridges, stacked decks) are unioned per Z band and reported, never merged silently.
   - **`network_generation`**: `build_site_network` reuses `_corridor_centreline` (storey-independent) on each connected component, and `_build_regions` for stable ids. It skips door splitting, room classification and lift connectors.
-  - **`visualisation`**: reuse `build_floor_map` with the label "Whole model"; 3D with `z_clip_m=None`.
+  - **`visualisation`**: reuse `build_floor_map` with the label "Whole model"; site output is 2D only.
   - **Diagnostics**: `summary.json` records included/excluded counts per type, elements without geometry, overlap bands and disconnected components.
   - **Test model**: `data/D24026_AR_SITE_BMC73.ifc.bin.ifc`. Confirm its schema and element types before detailed design.
 - **Deliverables**: the above, tests (synthetic IFC4X3 ramp/slab/civil fixtures for reader, geometry and network; filter and Z-overlap cases; IFC2X3 without `IfcCivilElement`; `--mode` argparse cases; skip-if-absent sample integration test), a README section, SPEC section, and sample outputs in `output/site/`.
@@ -124,8 +125,8 @@ Each phase ends with runnable code, tests passing, and an inspected output. Do n
 ### Phase 14 — Combined site + building map
 - **Depends on**: Phases 6 and 13.
 - **Scope**: one combined HTML map of the site network plus the ground storey of each building model (`D24026_AR_BLK144A/144B/145A_LOWZONE_BMC73`). All files share one local XY frame (no transform), so models are overlaid on XY only (building ground storeys sit 0.1–1.5 m above the site platforms; Z is not used).
-  - **Manifest**: `config.COMBINE_SITE_IFC` and `COMBINE_BUILDINGS` (name, ifc, one storey each). A storey that does not match fails with the available names.
-  - **CLI**: `--mode combine`; `--ifc`, `--storey*` and `--list-storeys` are rejected; 3D is skipped.
+  - **Manifest**: `combine_config.COMBINE_SITE_IFC` and `COMBINE_BUILDINGS` (name, ifc, one storey each). A storey that does not match fails with the available names.
+  - **CLI**: `--mode combine`; `--ifc`, `--storey*` and `--list-storeys` are rejected; combined output is 2D only.
   - **Refactor**: `run_storey_pipeline` and `run_site_pipeline` are split so a compute function returns the frames and summaries (outputs unchanged).
   - **`combine.py`**: concatenates frames per key, adds a `source` column, prefixes ids per source. One model is loaded at a time.
   - **Map**: reuses `build_floor_map`; layer names carry the source so each building toggles separately.

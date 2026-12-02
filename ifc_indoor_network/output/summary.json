@@ -276,7 +276,7 @@
       "loop_max_area_m2": 20.0,
       "parallel_offset": 1.5
     },
-    "runtime_s": 4.54,
+    "runtime_s": 2.16,
     "region_split": {
       "repaired": false,
       "slivers_removed": 1,

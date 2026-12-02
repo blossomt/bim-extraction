@@ -61,7 +61,3 @@ SITE_OVERLAP_MIN_AREA_M2 = 0.01  # band overlaps smaller than this are not repor
 # simplified, so pygeoops sees few vertices and the centreline has few loops/leaves (the loop/leaf passes dominate run time).
 SITE_FILL_HOLES_BELOW_M2 = 100.0
 SITE_SIMPLIFY_M = 0.25
-
-# --- 3D view ---
-PLOT3D_HIDDEN = ["spaces"]  # start hidden in the legend
-PLOT3D_SKIP_PART_ENTITIES = ["IfcRailing"]  # decomposition parts not drawn (stair railings were ~60% of all vertices)

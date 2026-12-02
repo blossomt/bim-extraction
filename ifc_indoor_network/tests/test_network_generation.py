@@ -45,11 +45,6 @@ def test_label_regions_uses_overlapping_ifc_space_label():
     assert ng.label_regions(regions, spaces, records) == {"R000": "OFFICE"}
 
 
-def test_rectangle_metrics():
-    rect, aspect = ng.rectangle_metrics(shapely.box(0, 0, 4, 2))
-    assert rect == pytest.approx(1) and aspect == pytest.approx(2)
-
-
 def test_corner_spurs_pruned_to_single_axis():
     # Hand-built "T" of centrelines: a long axis with two short corner forks at one end.
     corridor = shapely.box(0, 0, 30, 3)

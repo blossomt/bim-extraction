@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 ifc_indoor_network/data/*.ifc
+output/cases

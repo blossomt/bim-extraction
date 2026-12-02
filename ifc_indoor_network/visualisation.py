@@ -13,6 +13,8 @@ import shapely
 
 VENDOR_DIR = Path(__file__).resolve().parent / "vendor"
 
+BUILDING_3D_CATEGORIES = ["walls", "obstacles", "doors", "stairs", "lifts", "spaces"]
+
 
 def _offline_map_header() -> str:
     parts = []
@@ -33,97 +35,48 @@ def _offline_map_header() -> str:
         parts.append(f"<script>{js}</script>")
     return "\n".join(parts)
 
-WALL_COLOURS = {"internal": "#555555", "external": "#000000", "unknown": "#d6008f"}
-
-
 def _style(fill, line=None, weight=1, opacity=0.5, dash=None):
     return lambda _f: {"fillColor": fill, "color": line or fill, "weight": weight, "fillOpacity": opacity, "dashArray": dash}
 
 
-def _wall_style(feature):
-    cls = feature["properties"]["info"].split(";")[0].split("=")[-1]
-    colour = WALL_COLOURS.get(cls, WALL_COLOURS["unknown"])
-    return {"fillColor": colour, "color": colour, "weight": 1, "fillOpacity": 0.8}
+# One colour per thing the viewer compares: building footprint, walls, site surfaces and the network.
+FOOTPRINT, WALL, DOOR, SITE = "#d9d9d9", "#4d4d4d", "#bdbdbd", "#bcbd22"
+CENTRELINE, CONNECTOR, ROOM_NODE, DOORWAY = "#0055ff", "#2ca02c", "#e6550d", "#2ca02c"
 
-
-def _lift_style(feature):
-    info = feature["properties"]["info"]
-    if "access_candidate=True" in info:
-        misplaced = "placement_outside_storey=True" in info
-        return {"fillColor": "#ff7f0e", "color": "#ff7f0e", "weight": 2, "fillOpacity": 0.3 if misplaced else 0.9,
-                "dashArray": "4 4" if misplaced else None}
-    return {"fillColor": "#bbbbbb", "color": "#888888", "weight": 1, "fillOpacity": 0.4}
-
-
-REGION_COLOURS = {"room": "#ffe08a", "corridor": "#9ecae1"}
-
-
-def _connector_style(feature):
-    p = feature["properties"]
-    if p["status"] != "ok" or (p.get("crosses_non_walkable_m") or 0) > 0.01:
-        return {"color": "#d62728", "weight": 3, "opacity": 0.9, "dashArray": "5 4"}
-    colour = "#e6550d" if p["kind"] == "room_spoke" else "#2ca02c"
-    if p["source"] == "lift_landing_door":
-        colour = "#9467bd"
-    return {"color": colour, "weight": 2, "opacity": 0.9}
-
-
-# (layer name, frame key, style function, shown by default). Prefixes group layers in the layer control.
+# (layer name, frame key, style function, shown by default). Drawn in this order, so later layers sit on top.
 LAYERS = [
-    ("Analysis · Walkable area", "walkable", _style("#98df8a", "#2ca02c", opacity=0.5), False),
-    ("Network · Regions (rooms / corridors)", "net_regions",
-     lambda f: {"fillColor": REGION_COLOURS.get(f["properties"]["kind"], "#cccccc"), "color": "#999999",
-                "weight": 0.5, "fillOpacity": 0.55}, True),
-    ("IFC · Site elements (ramps, slabs, civil elements)", "site_elements", _style("#bcbd22", "#8c8d1a", opacity=0.45), True),
-    ("IFC · Walls", "walls", _wall_style, True),
-    ("IFC · Columns & curtain walls", "obstacles", _style("#8c564b", opacity=0.7), True),
-    ("IFC · Doors", "doors", _style("#d62728", opacity=0.6), True),
-    ("Analysis · Door cuts in host walls", "door_cuts", _style("#00e5ff", "#008b9c", opacity=0.6), False),
-    ("IFC · Lift parts (label-only)", "lifts", _lift_style, True),
-    ("Network · Corridor centreline (pygeoops)", "net_centrelines", lambda _f: {"color": "#0055ff", "weight": 2.5, "opacity": 0.9}, True),
-    ("Network · Connectors", "net_connectors", _connector_style, True),
+    ("IFC · Building footprint (walls + floor slabs)", "footprint", _style(FOOTPRINT, "#999999", opacity=0.7), True),
+    ("IFC · Site footpaths and ramps", "site_elements", _style(SITE, "#8c8d1a", opacity=0.45), True),
+    ("IFC · Walls", "walls", _style(WALL, opacity=0.8), True),
+    ("IFC · Doors", "doors", _style(DOOR, "#999999", opacity=0.85), True),
+    ("Network · Centreline (pygeoops)", "net_centrelines", lambda _f: {"color": CENTRELINE, "weight": 2.5, "opacity": 0.9}, True),
+    ("Network · Connectors (door \u2192 network)", "net_connectors", lambda _f: {"color": CONNECTOR, "weight": 2, "opacity": 0.9}, True),
 ]
 
 
 # (layer name, frame key, colour, radius, row filter, shown by default)
 POINT_LAYERS = [
-    ("Network · Room nodes", "net_room_nodes", "#e6550d", 4, lambda g: g[g["doors"] > 0], True),
-    ("Network · Doorway nodes", "net_door_access", "#2ca02c", 3,
+    ("Network · Room nodes", "net_room_nodes", ROOM_NODE, 3, lambda g: g[g["doors"] > 0], True),
+    ("Network · Doorway nodes", "net_door_access", DOORWAY, 3,
      lambda g: g[g["connection_status"].str.startswith("connected")], True),
-    ("Network · Blocked / unconnected doorways", "net_door_access", "#d62728", 6,
-     lambda g: g[~g["connection_status"].str.startswith("connected")], True),
-    ("Network · Lift access (label-only landing doors)", "net_lift_access", "#9467bd", 6,
-     lambda g: g[g["connection_status"] == "connected"], True),
 ]
 
 ELEMENT_POPUP_FIELDS = ["name", "global_id", "entity", "info"]
-# Derived (non-IFC-element) layers: identifiers and meaningful quantities only; the first two also form the tooltip.
+# Derived layers only show relevant IFC labels and identifiers.
 DERIVED_POPUP_FIELDS = {
-    "net_regions": ["ifc_space", "region_id", "kind", "area_m2", "doors"],
-    "net_room_nodes": ["ifc_space", "region_id", "doors"],
-    "net_connectors": ["source_name", "kind", "status", "distance_m"],
-    "net_door_access": ["name", "door_global_id", "connection_status"],
-    "net_lift_access": ["name", "lift_global_id", "connection_status"],
-    "door_cuts": ["door_name", "door_global_id", "cut_kind"],
-    "walkable": ["component_id", "area_m2"],
+    "net_room_nodes": ["ifc_space"],
+    "net_door_access": ["name", "door_global_id"],
 }
 
 LEGEND = [  # (swatch kind, colour, label)
-    ("box", REGION_COLOURS["room"], "Room region (one centre node)"),
-    ("box", REGION_COLOURS["corridor"], "Corridor region (centreline)"),
-    ("box", WALL_COLOURS["internal"], "Internal wall"),
-    ("box", WALL_COLOURS["external"], "External wall"),
-    ("box", "#8c564b", "Column / curtain wall"),
-    ("box", "#d62728", "Door (IfcDoor)"),
-    ("box", "#ff7f0e", "Lift landing door (label-only)"),
-    ("line", "#0055ff", "Corridor centreline (pygeoops)"),
-    ("line", "#e6550d", "Door \u2192 room node"),
-    ("line", "#2ca02c", "Door \u2192 corridor centreline"),
-    ("line", "#9467bd", "Lift \u2192 network"),
-    ("dash", "#d62728", "Connector issue (too long / crosses obstacle)"),
-    ("dot", "#e6550d", "Room node"),
-    ("dot", "#2ca02c", "Doorway node"),
-    ("dot", "#d62728", "Blocked doorway"),
+    ("box", FOOTPRINT, "Building footprint (walls + floor slabs)"),
+    ("box", WALL, "Wall"),
+    ("box", DOOR, "Door"),
+    ("box", SITE, "Site footpath / ramp"),
+    ("line", CENTRELINE, "Centreline (pygeoops)"),
+    ("line", CONNECTOR, "Connector (door \u2192 network)"),
+    ("dot", ROOM_NODE, "Room node"),
+    ("dot", DOORWAY, "Doorway node"),
 ]
 
 
@@ -149,18 +102,14 @@ def _panel(css: str, body: str) -> folium.Element:
     )
 
 
-STYLE_COLUMNS = {"category", "entity", "kind", "status", "crosses_non_walkable_m", "cut_kind", "source",
-                 "connection_status", "method", "identification"}
-
-
 def _keep(gdf, fields):
-    """Popup fields plus the columns style functions read; everything else stays out of the GeoJSON."""
-    return list(dict.fromkeys(fields + [c for c in gdf.columns if c in STYLE_COLUMNS] + ["geometry"]))
+    """Popup fields only; everything else stays out of the GeoJSON (no style function reads feature properties)."""
+    return list(dict.fromkeys(fields + ["geometry"]))
 
 
 def _popup_fields(gdf, key):
     wanted = DERIVED_POPUP_FIELDS.get(key, []) if "category" not in gdf.columns else ELEMENT_POPUP_FIELDS
-    return [f for f in wanted if f in gdf.columns] or [c for c in gdf.columns if c != "geometry"]
+    return [f for f in wanted if f in gdf.columns]
 
 
 def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
@@ -174,8 +123,8 @@ def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
         fields = _popup_fields(gdf, key)
         folium.GeoJson(
             gdf[_keep(gdf, fields)].to_json(), name=f"{prefix}{label} ({len(gdf)})", show=show, style_function=style,
-            tooltip=folium.GeoJsonTooltip(fields=["name"] if is_element else fields[:2], labels=not is_element),
-            popup=folium.GeoJsonPopup(fields=fields, max_width=420),
+            tooltip=folium.GeoJsonTooltip(fields=fields[:1] if is_element else fields[:2], labels=not is_element) if fields else None,
+            popup=folium.GeoJsonPopup(fields=fields, max_width=420) if fields else None,
         ).add_to(m)
 
     for label, key, colour, radius, select, show in POINT_LAYERS:
@@ -187,8 +136,8 @@ def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
         folium.GeoJson(
             gdf[_keep(gdf, fields)].to_json(), name=f"{prefix}{label} ({len(gdf)})", show=show,
             marker=folium.CircleMarker(radius=radius, color="white", weight=1, fill=True, fill_color=colour, fill_opacity=1),
-            tooltip=folium.GeoJsonTooltip(fields=fields[:2]),
-            popup=folium.GeoJsonPopup(fields=fields, max_width=420),
+            tooltip=folium.GeoJsonTooltip(fields=fields[:2]) if fields else None,
+            popup=folium.GeoJsonPopup(fields=fields, max_width=420) if fields else None,
         ).add_to(m)
 
 
@@ -234,7 +183,7 @@ MESH_STYLE = {  # group -> (colour, opacity); translucent walls keep the floor-l
     "walls": ("#9a9a9a", 0.3),
     "IfcColumn": ("#8c564b", 0.8),
     "IfcCurtainWall": ("#9ecae1", 0.25),
-    "doors": ("#d62728", 1.0),
+    "doors": (DOOR, 1.0),
     "stairs": ("#9467bd", 1.0),
     "lifts": ("#ff7f0e", 1.0),
     "spaces": ("#ffe08a", 0.25),
@@ -257,21 +206,6 @@ def _mesh_trace(group: str, items: list[dict], visible) -> go.Mesh3d:
                      showlegend=True, visible=visible)
 
 
-def _polygon_trace(polys: list, z: float, colour: str, name: str, labels: list[str]) -> go.Mesh3d | None:
-    xs, ys, ii, jj, kk, text, offset = [], [], [], [], [], [], 0
-    for poly, label in zip(polys, labels):
-        for tri in shapely.get_parts(shapely.constrained_delaunay_triangles(poly)):
-            c = np.asarray(tri.exterior.coords)[:3]
-            xs.extend(c[:, 0]); ys.extend(c[:, 1])
-            ii.append(offset); jj.append(offset + 1); kk.append(offset + 2)
-            text.extend([label] * 3)
-            offset += 3
-    if not xs:
-        return None
-    return go.Mesh3d(x=xs, y=ys, z=[z] * len(xs), i=ii, j=jj, k=kk, color=colour, opacity=0.55, name=name,
-                     hovertext=text, hoverinfo="text", showlegend=True)
-
-
 def _line_trace(geoms, z: float, colour: str, name: str, width: int = 4) -> go.Scatter3d | None:
     xs, ys = [], []
     for g in geoms:
@@ -287,19 +221,15 @@ def _line_trace(geoms, z: float, colour: str, name: str, width: int = 4) -> go.S
 def _point_trace(gdf, z: float, colour: str, name: str, label_cols: list[str], size: int = 4) -> go.Scatter3d | None:
     if gdf is None or len(gdf) == 0:
         return None
+    label_cols = [c for c in label_cols if c in gdf.columns]
     text = ["<br>".join(f"{c}: {row[c]}" for c in label_cols) for _, row in gdf.iterrows()]
     return go.Scatter3d(x=gdf.geometry.x, y=gdf.geometry.y, z=[z] * len(gdf), mode="markers", name=f"{name} ({len(gdf)})",
-                        marker={"size": size, "color": colour}, hovertext=text, hoverinfo="text")
+                        marker={"size": size, "color": colour}, hovertext=text, hoverinfo="text" if label_cols else "skip")
 
 
 def _network_traces(network: dict, connectors: dict, elevation_m: float) -> list:
-    z_floor, z_net = elevation_m + 0.02, elevation_m + 0.1
+    z_net = elevation_m + 0.1
     traces = []
-    regions = network["regions"]
-    for kind, colour in (("room", "#ffe08a"), ("corridor", "#9ecae1")):
-        sel = regions[regions["kind"] == kind] if len(regions) else regions
-        labels = [f"{r.region_id} ({kind}) {r.area_m2} m2, doors {r.doors}" for r in sel.itertuples()]
-        traces.append(_polygon_trace(list(sel.geometry), z_floor, colour, f"walkable {kind} regions ({len(sel)})", labels))
     traces.append(_line_trace(network["centrelines"].geometry, z_net, "#0055ff", "corridor centreline"))
     conn = connectors["connectors"]
     if len(conn):
@@ -307,11 +237,12 @@ def _network_traces(network: dict, connectors: dict, elevation_m: float) -> list
         traces.append(_line_trace(conn[conn["kind"] == "corridor_snap"].geometry, z_net, "#2ca02c", "corridor snaps", 3))
     rooms = network["room_nodes"]
     traces.append(_point_trace(rooms[rooms["doors"] > 0] if len(rooms) else rooms, z_net, "#e6550d", "room nodes",
-                               ["node_id", "doors"]))
-    traces.append(_point_trace(connectors["door_access"], z_net, "#d62728", "doorway nodes",
-                               ["name", "door_global_id", "connection_status"], 3))
+                               ["ifc_space"], 3))
+    doors = connectors["door_access"]
+    traces.append(_point_trace(doors[doors["connection_status"].str.startswith("connected")] if len(doors) else doors,
+                               z_net, "#2ca02c", "doorway nodes", ["name", "door_global_id"], 3))
     traces.append(_point_trace(connectors["lift_access"], z_net, "#9467bd", "lift access (label-only)",
-                               ["name", "lift_global_id", "connection_status"], 6))
+                               ["name", "lift_global_id"], 6))
     traces = [t for t in traces if t is not None]
     for t in traces:
         t.update(legendgroup="network", legendgrouptitle_text="Walking network")
@@ -359,35 +290,9 @@ def _scene_layout(meshes: dict, regions, elevation_m: float, z_clip_m: float | N
     return scene, note
 
 
-def build_site_3d_view(meshes: dict, regions, centrelines, band_z: dict[str, float], ifc_name: str,
-                       out_path: Path) -> tuple[Path, go.Figure]:
-    """Site-plan 3D: element meshes plus per-band centrelines drawn just above that band's highest surface."""
-    traces = [_mesh_trace(group, items, True) for group, items in meshes.items() if items]
-    for t in traces:
-        t.update(legendgroup="ifc", legendgrouptitle_text="IFC elements")
-    for band, z in band_z.items():
-        sel = centrelines[centrelines["band"] == band] if len(centrelines) else centrelines
-        trace = _line_trace(sel.geometry, z + 0.1, "#0055ff", f"centreline {band}") if len(sel) else None
-        if trace is not None:
-            trace.update(legendgroup="network", legendgrouptitle_text="Walking network")
-            traces.append(trace)
-    scene, note = _scene_layout(meshes, regions, min(band_z.values(), default=0.0), None)
-    fig = go.Figure(traces)
-    fig.update_layout(
-        title=f"{ifc_name} — site elements and centrelines (3D)",
-        annotations=[{"text": note, "xref": "paper", "yref": "paper", "x": 0, "y": 1.0, "showarrow": False,
-                      "font": {"size": 11, "color": "#555"}}],
-        scene=scene, legend={"itemsizing": "constant", "groupclick": "toggleitem", "bgcolor": "rgba(255,255,255,0.8)"},
-        margin={"l": 0, "r": 0, "t": 50, "b": 0}, paper_bgcolor="white",
-    )
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.write_html(str(out_path), include_plotlyjs=True)
-    return out_path, fig
-
-
 def build_3d_view(meshes: dict, network: dict, connectors: dict, storey_name: str, elevation_m: float,
-                  hidden: list[str], out_path: Path, z_clip_m: float | None = None) -> tuple[Path, go.Figure]:
-    traces = [_mesh_trace(group, items, "legendonly" if group in hidden else True)
+                  out_path: Path, z_clip_m: float | None = None) -> tuple[Path, go.Figure]:
+    traces = [_mesh_trace(group, items, "legendonly" if group == "spaces" else True)
               for group, items in meshes.items() if items]
     for t in traces:
         t.update(legendgroup="ifc", legendgrouptitle_text="IFC elements")
@@ -407,4 +312,3 @@ def build_3d_view(meshes: dict, network: dict, connectors: dict, storey_name: st
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.write_html(str(out_path), include_plotlyjs=True)  # embed plotly.js so the file works offline
     return out_path, fig
-

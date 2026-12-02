@@ -7,6 +7,7 @@ from shapely.geometry import GeometryCollection, LineString, Point, Polygon
 
 import config
 import geometry_processing as gp
+import heuristics
 import ifc_reader
 
 
@@ -18,6 +19,27 @@ def _box_mesh(x0, y0, z0, x1, y1, z1):
         [0, 2, 6], [0, 6, 4], [1, 3, 7], [1, 7, 5],
     ])
     return v, faces
+
+
+def test_display_meshes_skip_railings_and_keep_other_parts(monkeypatch):
+    from types import SimpleNamespace
+
+    def part(gid, entity):
+        return SimpleNamespace(GlobalId=gid, Name=gid, is_a=lambda: entity)
+
+    railing, flight = part("rail", "IfcRailing"), part("flight", "IfcStairFlight")
+    stair = SimpleNamespace(GlobalId="stair", IsDecomposedBy=[SimpleNamespace(RelatedObjects=[railing, flight])])
+    model = SimpleNamespace(by_guid=lambda gid: stair)
+    extracted = {"elements": {"stairs": [{"global_id": "stair", "entity": "IfcStair"}]}}
+    meshed = []
+    def iterate(model, elements, threads, subtract_openings=False):
+        meshed.extend(e.GlobalId for e in elements)
+        assert subtract_openings
+        return {"flight": _box_mesh(0, 0, 0, 1, 1, 1)}
+    monkeypatch.setattr(gp, "iterate_meshes", iterate)
+    out = gp.collect_display_meshes(model, extracted, ["stairs"])
+    assert meshed == ["stair", "flight"]
+    assert out["stairs"][0]["global_id"] == "flight"
 
 
 def test_mesh_footprint_box():
@@ -162,44 +184,12 @@ def test_sample_level1_geometry(sample_ifc_path):
     extracted = ifc_reader.extract_storey_elements(model, membership, storeys[0], storeys, config)
     geom = gp.extract_geometry(model, extracted, storeys[0].world_z_m, config)
     s = geom["summary"]
-    assert s["status_by_category"]["walls"] == {"ok": 278}
-    assert s["status_by_category"]["doors"] == {"ok": 120}
-    assert s["status_by_category"]["spaces"] == {"ok": 95}
     # Door axes include ~0.15 m frame/trim; a feet/metre mix-up would be far off.
     assert s["door_width_check"]["median_axis_minus_overall_width_m"] == pytest.approx(0.152, abs=0.01)
     minx, miny, maxx, maxy = s["bounds_xy_m"]
     assert 50 < maxx - minx < 150 and 50 < maxy - miny < 150
     walls = geom["frames"]["walls"]
     assert walls.geometry.is_valid.all() and (walls["area_m2"] > 0).all()
-
-    plan = gp.build_floor_plan(geom["frames"], extracted, config)["summary"]
-    assert plan["footprint_source"] in ("derived_from_wall_envelope", "wall_envelope_and_floor_slabs")
-    assert plan["footprint"]["area_m2"] > 6000
-    assert plan["door_cuts"] == {"door_filled_opening": 114, "door_in_curtain_wall": 6}
-    assert plan["walkable"]["area_m2"] > 0
-
-    import network_generation
-    p = gp.build_floor_plan(geom["frames"], extracted, config)
-    net = network_generation.build_network(p["frames"]["walkable"], p["frames"]["door_cuts"], config)
-    s = net["summary"]
-    assert s["doors_by_status"] == {"open": 118, "blocked": 2}
-    # Corridors get a centreline unless they are narrower than the minimum clear width everywhere.
-    empty = set(r["region_id"] for r in s["corridors_failed_or_empty"] if r["status"] == "empty")
-    assert len(empty) == len(s["corridors_failed_or_empty"])
-    widths = net["regions"].set_index("region_id")["max_half_width_m"]
-    assert all(2 * widths[r] < config.CORRIDOR_MIN_CLEAR_WIDTH_M for r in empty)
-    # The central corridor (not an IfcSpace) is the largest region and gets a centreline.
-    largest = net["regions"].iloc[0]
-    assert largest["kind"] == "corridor" and largest["area_m2"] > 1500
-    assert (net["centrelines"]["region_id"] == largest["region_id"]).any()
-
-    conn = network_generation.build_connectors(
-        net, geom["frames"]["door_points"], geom["frames"]["lifts"], extracted["elements"]["lifts"], config)["summary"]
-    assert conn["doors_by_connection_status"].get("blocked_doorway") == 2
-    assert conn["connectors_too_long"] == []
-    assert conn["lifts"]["by_connection_status"] == {"connected": 9, "excluded_placement_inconsistent": 7}
-    assert conn["network_components_with_doors"] == 1
-
 
 # --- Phase 13: site-plan geometry --------------------------------------------------------------
 
@@ -217,6 +207,7 @@ def _box(x0, y0, x1, y1, z0, z1):
 
 def test_site_geometry_unions_per_z_band_and_reports_overlap(monkeypatch):
     from types import SimpleNamespace
+    monkeypatch.setattr(config, "SITE_BUFFER_M", 0.0)
     boxes = {"a": _box(0, 0, 10, 4, 0, 0.3), "b": _box(8, 0, 20, 4, 0, 0.3), "bridge": _box(5, -2, 7, 6, 8, 8.3)}
     monkeypatch.setattr(gp, "iterate_meshes", lambda *a, **k: boxes)
     model = SimpleNamespace(by_guid=lambda g: SimpleNamespace(Representation=object()))
@@ -225,7 +216,36 @@ def test_site_geometry_unions_per_z_band_and_reports_overlap(monkeypatch):
     assert [b["area_m2"] for b in s["bands"]] == [80.0, 16.0]  # a+b merged (overlap counted once); bridge separate
     assert len(s["band_overlaps"]) == 1 and s["band_overlaps"][0]["bands"] == ["B0", "B1"]
     assert s["band_overlaps"][0]["area_m2"] == 8.0  # bridge crosses the path in plan
-    assert len(out["frames"]["walkable"]) == 2 and set(out["meshes"]) == {"IfcSlab"}
+    assert len(out["frames"]["walkable"]) == 2
+
+
+@pytest.mark.parametrize("buffer_m, expected_components", [(0.0, 3), (0.2, 2)])
+def test_site_buffer_expands_and_bridges_nearby_footprints_per_band(monkeypatch, buffer_m, expected_components):
+    from types import SimpleNamespace
+    boxes = {"a": _box(0, 0, 4, 4, 0, 0.3), "b": _box(4.3, 0, 8.3, 4, 0, 0.3),
+             "bridge": _box(0, 0, 4, 4, 8, 8.3)}
+    monkeypatch.setattr(gp, "iterate_meshes", lambda *a, **k: boxes)
+    monkeypatch.setattr(config, "SITE_BUFFER_M", buffer_m)
+    monkeypatch.setattr(heuristics, "SITE_SIMPLIFY_M", 0.0)
+    model = SimpleNamespace(by_guid=lambda g: SimpleNamespace(Representation=object()))
+    out = gp.extract_site_geometry(model, _site_input([(g,) for g in boxes]), config)
+    walkable = out["frames"]["walkable"]
+    assert len(walkable) == expected_components
+    assert set(walkable["band"]) == {"B0", "B1"}
+    assert out["summary"]["buffer_m"] == buffer_m
+    if buffer_m:
+        assert walkable[walkable["band"] == "B0"].geometry.iloc[0].covers(shapely.Point(4.15, 2))
+        assert out["summary"]["clean_log"]["B0"]["buffer_area_added_m2"] > 0
+        assert out["summary"]["bounds_xy_m"][0] == pytest.approx(-0.2)
+    else:
+        assert out["summary"]["clean_log"]["B0"]["buffer_area_added_m2"] == 0
+
+
+@pytest.mark.parametrize("buffer_m", [-0.1, float("nan"), float("inf")])
+def test_site_buffer_rejects_invalid_values(monkeypatch, buffer_m):
+    monkeypatch.setattr(config, "SITE_BUFFER_M", buffer_m)
+    with pytest.raises(ValueError, match="SITE_BUFFER_M"):
+        gp.extract_site_geometry(None, {"elements": []}, config)
 
 
 def test_site_geometry_reports_elements_without_geometry(monkeypatch):

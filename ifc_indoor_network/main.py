@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 import combine
+import combine_config
 import config
 import geometry_processing
 import heuristics
@@ -34,12 +35,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--ifc", type=Path, default=None, help="Path to the IFC file (required except with --mode combine)")
     p.add_argument("--mode", choices=["building", "site", "combine"], default="building",
                    help="building: one storey of a building (default); site: whole precinct site-plan model, no storeys; "
-                        "combine: site + one storey per building, models listed in config.py")
+                        "combine: site + one storey per building, models listed in combine_config.py")
     p.add_argument("--storey", default=None, help=f"IfcBuildingStorey.Name (exact, then case-insensitive); building mode, default {config.TARGET_STOREY!r}")
     p.add_argument("--storey-id", default=None, help="IfcBuildingStorey GlobalId; overrides --storey (building mode)")
     p.add_argument("--list-storeys", action="store_true", help="Print the inventory and storeys, then exit (building mode)")
     p.add_argument("--output-dir", type=Path, default=config.OUTPUT_DIR)
-    p.add_argument("--no-3d", action="store_true", help="Skip the optional Plotly 3D view")
+    p.add_argument("--no-3d", action="store_true", help="Skip the optional building-mode Plotly 3D view")
     args = p.parse_args(argv)
     if args.mode == "combine":
         used = [flag for flag, value in (("--ifc", args.ifc), ("--storey", args.storey), ("--storey-id", args.storey_id),
@@ -210,7 +211,7 @@ def site_map_frames(r: dict) -> dict:
 
 
 def run_site_pipeline(model, inv: dict, args: argparse.Namespace, t0: float) -> None:
-    """Phase 13: whole-model site-plan extraction; writes summary.json, site_plan.html and (unless --no-3d) site_plan_3d.html."""
+    """Phase 13: whole-model site-plan extraction; writes summary.json and site_plan.html."""
     r = compute_site_network(model)
     es, geom, network = r["extracted"]["summary"], r["geom"], r["network"]
     gs, ns = geom["summary"], network["summary"]
@@ -223,23 +224,17 @@ def run_site_pipeline(model, inv: dict, args: argparse.Namespace, t0: float) -> 
         title="Site walking network (prototype)", scope_label="Scope",
     )
     print(f"Map written to {map_path}")
-    if not args.no_3d:
-        t3 = time.time()
-        band_z = {b["band"]: b["z_max_m"] for b in gs["bands"]}
-        path_3d, _ = visualisation.build_site_3d_view(geom["meshes"], network["regions"], network["centrelines"], band_z,
-                                                      args.ifc.name, args.output_dir / "site_plan_3d.html")
-        print(f"3D view written to {path_3d} ({time.time() - t3:.1f}s; {path_3d.stat().st_size / 1e6:.1f} MB)")
     print("\nPhase 13 site mode done.")
 
 
 def write_3d_view(model, extracted: dict, network: dict, conn: dict, selected: ifc_reader.StoreyInfo, storeys: list,
                   output_dir: Path) -> None:
     t3 = time.time()
-    meshes = geometry_processing.collect_display_meshes(model, extracted, config.PLOT3D_CATEGORIES, config)
+    meshes = geometry_processing.collect_display_meshes(model, extracted, visualisation.BUILDING_3D_CATEGORIES)
     idx = storeys.index(selected)
     z_clip = storeys[idx + 1].world_z_m if idx + 1 < len(storeys) else None
     path_3d, fig_3d = visualisation.build_3d_view(
-        meshes, network, conn, selected.name, selected.world_z_m, heuristics.PLOT3D_HIDDEN,
+        meshes, network, conn, selected.name, selected.world_z_m,
         output_dir / "floor_plan_3d.html", z_clip_m=z_clip,
     )
     if not fig_3d.data:
@@ -256,7 +251,9 @@ def run_combine_pipeline(args: argparse.Namespace, t0: float) -> int:
     The models share one XY frame, so frames are overlaid as they are; no links between site and buildings are made.
     """
     runs, summaries = [], {}
-    sources = [("site", config.COMBINE_SITE_IFC, None)] + [(b["name"], b["ifc"], b["storey"]) for b in config.COMBINE_BUILDINGS]
+    sources = [("site", combine_config.COMBINE_SITE_IFC, None)] + [
+        (b["name"], b["ifc"], b["storey"]) for b in combine_config.COMBINE_BUILDINGS
+    ]
     for name, path, storey_name in sources:
         print(f"\n=== {name}: {path} ===")
         try:
@@ -287,13 +284,14 @@ def run_combine_pipeline(args: argparse.Namespace, t0: float) -> int:
     summary_path = args.output_dir / "summary.json"
     summary_path.write_text(json.dumps({"mode": "combine", "sources": summaries}, indent=2, default=str))
     print(f"\nStage summaries written to {summary_path}")
-    scope = "; ".join(f"{b['name']}: {b['storey']}" for b in config.COMBINE_BUILDINGS)
+    scope = "; ".join(f"{b['name']}: {b['storey']}" for b in combine_config.COMBINE_BUILDINGS)
     map_path = visualisation.build_floor_map(
         by_source, ", ".join(Path(p).name for _, p, _ in sources), f"site + {scope}", time.time() - t0, bounds,
         args.output_dir / "combined_plan.html", title="Combined site and building network (prototype)", scope_label="Scope",
         sources=True, note="Site and building networks are overlaid only; no site-to-building links are created yet.",
     )
-    print(f"Map written to {map_path}  ({time.time() - t0:.0f}s total; 3D view not produced in combine mode)")
+    print(f"Map written to {map_path}")
+    print(f"Done in {time.time() - t0:.0f}s.")
     return 0
 
 

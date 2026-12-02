@@ -8,6 +8,7 @@ footprints so later phases can decide explicitly which openings make a wall pass
 from __future__ import annotations
 
 from collections import Counter
+import math
 
 import geopandas as gpd
 import ifcopenshell
@@ -212,14 +213,14 @@ def extract_geometry(model: ifcopenshell.file, extracted: dict, storey_elevation
     return {"frames": frames, "summary": summary}
 
 
-def collect_display_meshes(model: ifcopenshell.file, extracted: dict, categories: list[str], cfg) -> dict:
+def collect_display_meshes(model: ifcopenshell.file, extracted: dict, categories: list[str]) -> dict:
     """3D display meshes (openings subtracted) per category; elements without own geometry use their parts."""
     items = []  # (category, record, element)
     for category in categories:
         for rec in extracted["elements"].get(category, []):
             items.append((category, rec, model.by_guid(rec["global_id"])))
     parts_of = {rec["global_id"]: [p for rel in e.IsDecomposedBy or () for p in rel.RelatedObjects
-                                   if p.is_a() not in heuristics.PLOT3D_SKIP_PART_ENTITIES] for _, rec, e in items}
+                                   if p.is_a() != "IfcRailing"] for _, rec, e in items}
     to_mesh = [e for _, _, e in items] + [p for parts in parts_of.values() for p in parts]
     meshes = iterate_meshes(model, to_mesh, heuristics.GEOMETRY_THREADS, subtract_openings=True)
 
@@ -309,16 +310,16 @@ def extract_site_geometry(model: ifcopenshell.file, extracted: dict, cfg) -> dic
     Elements are banded by lowest point (heuristics.SITE_Z_BAND_M) so surfaces stacked in plan (bridge over road) stay
     separate; overlaps between bands are reported. Meshes include opening subtraction (voids are not walkable).
     """
+    if not math.isfinite(cfg.SITE_BUFFER_M) or cfg.SITE_BUFFER_M < 0:
+        raise ValueError("SITE_BUFFER_M must be a finite non-negative distance in metres")
     included = [r for r in extracted["elements"] if r["included"]]
     entities = {r["global_id"]: model.by_guid(r["global_id"]) for r in included}
     part_ids = {gid for r in included for gid in r["parts"]}
     meshes = iterate_meshes(model, [model.by_guid(g) for g in list(entities) + sorted(part_ids)],
                             heuristics.GEOMETRY_THREADS, subtract_openings=True)
-    rows, status_counts, display = [], Counter(), {}
+    rows, status_counts = [], Counter()
     for r in included:
         sources = [meshes[g] for g in [r["global_id"], *r["parts"]] if g in meshes]
-        display.setdefault(r["entity"], []).extend(
-            {"verts": v, "faces": f, "entity": r["entity"], "name": r["name"], "global_id": r["global_id"]} for v, f in sources)
         status = "ok" if sources else ("no_representation" if getattr(entities[r["global_id"]], "Representation", None) is None
                                        and not r["parts"] else "no_geometry_output")
         footprint = polygonal_part(shapely.union_all(
@@ -342,11 +343,15 @@ def extract_site_geometry(model: ifcopenshell.file, extracted: dict, cfg) -> dic
     bands, band_rows, repaired = {}, [], {}
     for band in sorted({r["band"] for r in usable}):
         members = [r for r in usable if r["band"] == band]
-        union = shapely.union_all([r["geometry"] for r in members], grid_size=heuristics.GEOMETRY_GRID_SIZE_M)
+        originals = [r["geometry"] for r in members]
+        unbuffered = shapely.union_all(originals, grid_size=heuristics.GEOMETRY_GRID_SIZE_M)
+        expanded = [p.buffer(cfg.SITE_BUFFER_M) for p in originals] if cfg.SITE_BUFFER_M else originals
+        union = shapely.union_all(expanded, grid_size=heuristics.GEOMETRY_GRID_SIZE_M)
         clean, log = clean_polygons(union, cfg.MIN_COMPONENT_AREA_M2, heuristics.MIN_COMPONENT_MEAN_WIDTH_M)
         rough = rough_polygon(clean, heuristics.SITE_FILL_HOLES_BELOW_M2, heuristics.SITE_SIMPLIFY_M)
         log["holes_filled"] = sum(len(p.interiors) for p in shapely.get_parts(clean)) - sum(len(p.interiors) for p in shapely.get_parts(rough))
         log["area_added_m2"] = round(rough.area - clean.area, 3)
+        log["buffer_area_added_m2"] = round(union.area - unbuffered.area, 3)
         bands[band] = rough
         repaired[f"B{band}"] = log
         band_rows.append({"band": f"B{band}", "elements": len(members), "area_m2": round(clean.area, 3),
@@ -362,10 +367,11 @@ def extract_site_geometry(model: ifcopenshell.file, extracted: dict, cfg) -> dic
         for band, geom in bands.items()
         for k, p in enumerate(sorted(shapely.get_parts(geom), key=lambda p: -p.area) if not geom.is_empty else [])
     ])
-    all_geoms = [g for g in elements.geometry if not g.is_empty]
+    all_geoms = [g for g in elements.geometry if not g.is_empty] + [g for g in bands.values() if not g.is_empty]
     bounds = [round(float(v), 3) for v in shapely.union_all(all_geoms).bounds] if all_geoms else None
-    return {"frames": {"site_elements": elements, "walkable": components}, "meshes": display, "summary": {
-        "geometry_status": dict(status_counts), "bands": band_rows, "band_overlaps": overlaps, "clean_log": repaired,
+    return {"frames": {"site_elements": elements, "walkable": components}, "summary": {
+        "geometry_status": dict(status_counts), "buffer_m": cfg.SITE_BUFFER_M,
+        "bands": band_rows, "band_overlaps": overlaps, "clean_log": repaired,
         "walkable": {**_polygon_stats(shapely.union_all(list(bands.values())) if bands else Polygon())},
         "bounds_xy_m": bounds,
         "no_geometry": [r["global_id"] for r in rows if r["status"] != "ok"],

@@ -482,12 +482,19 @@ def _lift_record(element, base: dict, role_patterns: dict[str, str], access_patt
 
 
 def _site_exclusion(element, predefined: str | None, labels: list[str] | None, cfg) -> str | None:
-    """Why a site-mode candidate is excluded (class label rule, then name patterns), or None if it stays."""
+    """Why a site-mode candidate is excluded, or None if it stays."""
     if labels is not None:
         wanted = {t.upper() for t in labels}
         found = {str(v).upper() for v in (predefined, getattr(element, "ObjectType", None)) if v}
         if not found & wanted:
             return f"PredefinedType/ObjectType {sorted(found) or 'UNSET'} not in {sorted(wanted)}"
+    for entity, psets in cfg.SITE_EXCLUDE_PSET_VALUES.items():
+        if not element.is_a(entity):
+            continue
+        for pset, props in psets.items():
+            for prop, excluded in props.items():
+                if ue.get_pset(element, pset, prop) is excluded:
+                    return f"{pset}.{prop} is {str(excluded).lower()}"
     name = element.Name or ""
     for pattern in cfg.SITE_EXCLUDE_NAME_PATTERNS:
         if re.search(pattern, name, re.IGNORECASE):
@@ -501,7 +508,11 @@ def extract_site_elements(model: ifcopenshell.file, cfg) -> dict:
     Only classes in cfg.SITE_ELEMENT_RULES are read (others, e.g. IfcSlab, are ignored); a class missing from the schema
     (IfcCivilElement before IFC4X3) is reported. Rule value None keeps every element, a label list keeps matching ones.
     """
-    records, not_in_schema, seen = [], [], set()
+    for psets in cfg.SITE_EXCLUDE_PSET_VALUES.values():
+        for props in psets.values():
+            if any(type(value) is not bool for value in props.values()):
+                raise ValueError("SITE_EXCLUDE_PSET_VALUES must contain boolean values")
+    records, not_in_schema, seen, ramp_property_status = [], [], set(), Counter()
     for entity_type, labels in cfg.SITE_ELEMENT_RULES.items():
         try:
             elements = model.by_type(entity_type)
@@ -513,19 +524,34 @@ def extract_site_elements(model: ifcopenshell.file, cfg) -> dict:
                 continue
             seen.add(e.GlobalId)
             predefined = _predefined_value(_predefined(e))
+            vehicular = ue.get_pset(e, "SGPset_Ramp", "Vehicular") if e.is_a("IfcRamp") else None
+            if e.is_a("IfcRamp"):
+                status = "missing" if vehicular is None else "true" if vehicular is True else "false" if vehicular is False else "invalid"
+                ramp_property_status[status] += 1
             reason = _site_exclusion(e, predefined, labels, cfg)
             records.append({
                 "global_id": e.GlobalId, "entity": e.is_a(), "name": e.Name,
                 "object_type": getattr(e, "ObjectType", None), "predefined_type": predefined,
                 "parts": [p.GlobalId for p in ue.get_decomposition(e)],  # e.g. IfcRampFlight under IfcRamp
                 "included": reason is None, "exclusion_reason": reason,
+                **({"vehicular": vehicular, "vehicular_status": status} if e.is_a("IfcRamp") else {}),
             })
     by_entity: dict = defaultdict(lambda: {"included": 0, "excluded": 0})
     for r in records:
         by_entity[r["entity"]]["included" if r["included"] else "excluded"] += 1
     return {"elements": records, "summary": {
-        "schema": model.schema, "rules": dict(cfg.SITE_ELEMENT_RULES), "types_not_in_schema": not_in_schema,
+        "schema": model.schema, "rules": dict(cfg.SITE_ELEMENT_RULES),
+        "property_exclusion_rules": cfg.SITE_EXCLUDE_PSET_VALUES, "types_not_in_schema": not_in_schema,
         "counts_by_entity": dict(by_entity),
+        "ramp_vehicular_property": dict(ramp_property_status),
+        "ramp_vehicular_issues": [
+            {"global_id": r["global_id"], "name": r["name"], "status": r["vehicular_status"], "value": r["vehicular"]}
+            for r in records if r.get("vehicular_status") in ("missing", "invalid")
+        ],
+        "vehicular_ramps_excluded": [
+            {"global_id": r["global_id"], "name": r["name"]}
+            for r in records if r["exclusion_reason"] == "SGPset_Ramp.Vehicular is true"
+        ],
         "exclusion_reasons": dict(Counter(r["exclusion_reason"] for r in records if not r["included"])),
         "included": sum(r["included"] for r in records), "excluded": sum(not r["included"] for r in records),
     }}
