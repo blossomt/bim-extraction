@@ -4,6 +4,20 @@
 
 ## Completed
 
+### SLA Grey basemap selection (2026-12-03)
+- User review of the alternative basemap confirmed that the apparent offset was a basemap issue, not a projection issue. Switched the SLA generator and original `output/cases/combined-sla/combined_plan.html` from GreyLite to Grey, including the layer label and summary metadata. Projection, geometry, attribution and analysis are unchanged; no manual offset was introduced. Deck updates remain paused.
+
+### SLA position-offset investigation (2026-12-03)
+- Compared all 1,758 displayed features across 26 layers with the original combined-map GeoJSON using GeoPandas EPSG:3414 to EPSG:4326. Every transformed geometry matches; maximum round-trip Hausdorff error is 2.125e-9 m. This checks display conversion consistency, not real-world surveying accuracy.
+- The user-supplied site-plan image labels the 145A reference at E 26,180.199 / N 29,703.599 m. IfcOpenShell's explicit world-placement matrix gives exactly the same XY for both its IfcSite and IfcBuilding. Building placements retain distinct rotations: 144A about -26 degrees, 144B -7.5 degrees, 145A -15 degrees; these are already included in world-coordinate geometry and must not be applied again.
+- The reference is a proposed development plan, whereas the SLA raster shows surrounding/existing mapping. The preview draws selected ramps/footpaths and three ground-storey plans, not the red cadastral boundary or every building in the drawing (notably the MSCP). No verified point-to-point correspondence with the SLA raster has yet established an offset vector. A changed road layout or basemap discrepancy remains a hypothesis, not a confirmed cause; no manual shift was applied.
+
+### Combined SLA GreyLite preview (2026-12-03)
+- Added opt-in `--mode combine --sla-basemap`: display frames and fitted bounds are transformed from SVY21 / EPSG:3414 world XY metres to WGS84, with SLA OneMap GreyLite tiles in Web Mercator. Extraction, analysis, network metrics and default local-coordinate maps are unchanged. Attribution is retained; tile failures produce a visible alert.
+- CRS provenance is the user's confirmation of the CORENET X SVY21 convention. The four combined IFC models have no `IfcMapConversion` or declared projected CRS; this is not automatic CRS detection. The map metadata and `summary.json` record that distinction. No offsets or rotations were guessed, and the coarse `IfcSite.RefLatitude/RefLongitude` was not used to place the overlay.
+- Generated `output/cases/combined-sla/combined_plan.html` and its summary, and opened the map for review. Browser validation: EPSG:3857, centre near 1.285539 N / 103.816899 E (Redhill Close), zoom 18, 1,758 displayed features, all 12 visible tiles loaded, no tile-error alert. Visual alignment remains subject to user review, not certified.
+- Validation: 34 targeted visualisation, CLI and combine tests passed; editor diagnostics and `git diff --check` clean. Deck updates remain paused; existing deck files and default combined output were not changed.
+
 ### Case and output cleanup (2026-12-02)
 - Site and combined modes now produce 2D maps only, regardless of `--no-3d`; building-mode 3D remains optional. Site extraction no longer retains display meshes solely for 3D.
 - Simplified brittle sample-count and internal-call tests while retaining tests for IFC relationships, doorway safety, units, site filtering, elevation bands and map behaviour. Validation: 96 tests passed; a real site run without `--no-3d` produced only the 2D map and JSON files.

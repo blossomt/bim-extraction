@@ -125,12 +125,23 @@ The examples assume the sample is in `ifc_indoor_network/data/`; replace the pat
 cd ifc_indoor_network
 python main.py --mode site --ifc "path/to/site.ifc" --output-dir output/site
 python main.py --mode combine --output-dir output/combined
+python main.py --mode combine --sla-basemap --output-dir output/combined-sla
 ```
 
 - `--mode site` processes a precinct site-plan model as a whole (no storey, so `--storey*` and `--list-storeys` are rejected). Walkable elements come from `SITE_ELEMENT_RULES` in `config.py`: `IfcRamp` and `IfcCivilElement` labelled `FOOTPATH` (in `PredefinedType` or `ObjectType`) by default; `IfcSlab` is not selected. `SITE_EXCLUDE_PSET_VALUES` defaults to excluding ramps with `SGPset_Ramp.Vehicular` boolean true; remove the rule to include them. Missing and non-boolean ramp values are reported and retained. Footprints are projected in full XY, expanded by `SITE_BUFFER_M` (default 0.2 m; 0 disables it), and unioned within Z bands (stacked surfaces are never merged; overlaps are reported). Buffering can bridge gaps up to 0.4 m and extends the assumed walkable area beyond the modelled surfaces; this is not evidence that gaps are traversable. After roughening and clear-width opening, a pygeoops centreline is generated with branch-length filtering, small-loop collapse and corner-spur pruning. The parallel-leaf pass remains disabled for site mode. Writes `site_plan.html`, `summary.json` and `inventory.json`. Exclusion reasons, ramp property issues and buffer area added are reported in `summary.json`.
 - `--mode combine` overlays the site network and one storey per building on one map, `combined_plan.html`. Edit `COMBINE_SITE_IFC` and `COMBINE_BUILDINGS` in [`combine_config.py`](ifc_indoor_network/combine_config.py) to select the site file and each building's file, name and storey (`--ifc` and the storey flags are rejected). Paths can be specified as `Path` values. The models must share one local XY frame; nothing is transformed and Z is not used. Each source is its own layer group, and ids are prefixed with the source. **No links between site and building networks are created yet**, so the combined map is not a routable graph. Models are loaded one at a time; large files may take minutes to process.
 
 Site and combined modes produce 2D maps only; optional 3D remains available for building mode.
+
+For the CORENET X combined models, `--sla-basemap` explicitly treats IFC world XY
+in metres as SVY21 / EPSG:3414, per the user-confirmed submission convention.
+These files do not declare a projected CRS or `IfcMapConversion`; the option is
+not automatic georeferencing detection and must not be used for arbitrary local
+models. Only display geometry and map bounds are transformed to WGS84; analysis
+and network measurements remain in metres. The map uses SLA OneMap Grey
+tiles in Web Mercator with required attribution, and reports tile-loading errors.
+Tiles require internet access; without the flag maps remain offline local-XY
+views. The CRS source and display transformation are recorded in `summary.json`.
 
 ## Outputs
 
@@ -147,7 +158,8 @@ The outputs for the sample model's Level 1 are committed, so they can be browsed
 
 The images under `docs/images/` are static screenshots of the Level 1 sample; the pipeline does not write PNGs.
 
-Coordinates are IFC world X/Y in metres, shown on a blank canvas.
+By default, coordinates are IFC world X/Y in metres, shown on a blank canvas.
+The opt-in combined SLA display uses the SVY21 transformation described above.
 
 Open `floor_plan.html` directly in a browser, even without an internet connection.
 Its JavaScript, styles and control images are embedded; copying just this HTML file

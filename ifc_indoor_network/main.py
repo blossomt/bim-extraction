@@ -41,7 +41,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--list-storeys", action="store_true", help="Print the inventory and storeys, then exit (building mode)")
     p.add_argument("--output-dir", type=Path, default=config.OUTPUT_DIR)
     p.add_argument("--no-3d", action="store_true", help="Skip the optional building-mode Plotly 3D view")
+    p.add_argument("--sla-basemap", action="store_true",
+                   help="Combined mode only: use SVY21 / EPSG:3414 world XY on online SLA OneMap Grey")
     args = p.parse_args(argv)
+    if args.sla_basemap and args.mode != "combine":
+        p.error("--sla-basemap requires --mode combine and world XY in SVY21 / EPSG:3414")
     if args.mode == "combine":
         used = [flag for flag, value in (("--ifc", args.ifc), ("--storey", args.storey), ("--storey-id", args.storey_id),
                                          ("--list-storeys", args.list_storeys)) if value]
@@ -282,13 +286,22 @@ def run_combine_pipeline(args: argparse.Namespace, t0: float) -> int:
     by_source, bounds = combine.combine_runs(runs)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     summary_path = args.output_dir / "summary.json"
-    summary_path.write_text(json.dumps({"mode": "combine", "sources": summaries}, indent=2, default=str))
+    summary = {"mode": "combine", "sources": summaries}
+    if args.sla_basemap:
+        summary["display_georeferencing"] = {
+            "source_crs": "EPSG:3414", "geojson_crs": "EPSG:4326", "map_crs": "EPSG:3857",
+            "crs_source": "user-confirmed CORENET X SVY21 convention; not declared in these IFC files",
+            "basemap": "SLA OneMap Grey", "requires_internet": True,
+            "analysis_coordinates": "IFC world XY in metres (unchanged)",
+        }
+    summary_path.write_text(json.dumps(summary, indent=2, default=str))
     print(f"\nStage summaries written to {summary_path}")
     scope = "; ".join(f"{b['name']}: {b['storey']}" for b in combine_config.COMBINE_BUILDINGS)
     map_path = visualisation.build_floor_map(
         by_source, ", ".join(Path(p).name for _, p, _ in sources), f"site + {scope}", time.time() - t0, bounds,
         args.output_dir / "combined_plan.html", title="Combined site and building network (prototype)", scope_label="Scope",
         sources=True, note="Site and building networks are overlaid only; no site-to-building links are created yet.",
+        sla_basemap=args.sla_basemap,
     )
     print(f"Map written to {map_path}")
     print(f"Done in {time.time() - t0:.0f}s.")

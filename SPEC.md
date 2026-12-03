@@ -333,6 +333,7 @@ Start by inspecting the available IFC file and Python environment. Then implemen
 
 - Models are read from the manifest in `combine_config.py` (`COMBINE_SITE_IFC`, `COMBINE_BUILDINGS`); each building names exactly one storey, matched with the existing exact-then-case-insensitive rule.
 - The models share one local XY frame, so no coordinate transform is applied and Z is not used. Do not fabricate geographic coordinates.
+- Opt-in `--sla-basemap` display: for the user-confirmed CORENET X models, treat world XY metres as SVY21 / EPSG:3414 and transform display geometry/bounds to WGS84 for SLA OneMap Grey. Record the convention-based CRS source (these files have no declared projected CRS/map conversion). Analysis remains in the original metre frame; other modes and the default combined display remain unchanged. Tiles require internet access and retain SLA attribution.
 - Every feature keeps its source model; ids are prefixed with the source so they stay unique.
 - No site-to-building connections, entrance detection or vertical links are created. The map says so.
 - The combined output is 2D only; the optional 3D view remains available in building mode.

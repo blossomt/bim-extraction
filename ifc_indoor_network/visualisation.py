@@ -1,4 +1,4 @@
-"""Folium 2D map (Leaflet CRS.Simple, IFC world XY metres, no basemap) and optional Plotly 3D view."""
+"""Folium 2D local maps, opt-in SVY21/SLA combined maps, and optional Plotly 3D views."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 import folium
 import numpy as np
 import plotly.graph_objects as go
+from pyproj import Transformer
 import shapely
 
 VENDOR_DIR = Path(__file__).resolve().parent / "vendor"
@@ -48,6 +49,7 @@ LAYERS = [
     ("IFC · Building footprint (walls + floor slabs)", "footprint", _style(FOOTPRINT, "#999999", opacity=0.7), True),
     ("IFC · Site footpaths and ramps", "site_elements", _style(SITE, "#8c8d1a", opacity=0.45), True),
     ("IFC · Walls", "walls", _style(WALL, opacity=0.8), True),
+    ("IFC · Columns", "columns", _style(WALL, opacity=0.8), True),
     ("IFC · Doors", "doors", _style(DOOR, "#999999", opacity=0.85), True),
     ("Network · Centreline (pygeoops)", "net_centrelines", lambda _f: {"color": CENTRELINE, "weight": 2.5, "opacity": 0.9}, True),
     ("Network · Connectors (door \u2192 network)", "net_connectors", lambda _f: {"color": CONNECTOR, "weight": 2, "opacity": 0.9}, True),
@@ -70,7 +72,7 @@ DERIVED_POPUP_FIELDS = {
 
 LEGEND = [  # (swatch kind, colour, label)
     ("box", FOOTPRINT, "Building footprint (walls + floor slabs)"),
-    ("box", WALL, "Wall"),
+    ("box", WALL, "Wall / column"),
     ("box", DOOR, "Door"),
     ("box", SITE, "Site footpath / ramp"),
     ("line", CENTRELINE, "Centreline (pygeoops)"),
@@ -112,13 +114,26 @@ def _popup_fields(gdf, key):
     return [f for f in wanted if f in gdf.columns]
 
 
-def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
+def _display_frame(gdf, sla_basemap: bool):
+    if not sla_basemap:
+        return gdf
+    if gdf.crs is None:
+        gdf = gdf.set_crs(epsg=3414)
+    elif gdf.crs.to_epsg() != 3414:
+        raise ValueError("SLA basemap requires IFC world XY in SVY21 / EPSG:3414")
+    return gdf.to_crs(epsg=4326)
+
+
+def _add_layers(m: folium.Map, frames: dict, prefix: str = "", sla_basemap: bool = False) -> None:
     """Polygon/line layers then point layers for one set of frames; `prefix` tells sources apart in the layer control."""
     for label, key, style, show in LAYERS:
-        gdf = frames.get(key)
+        gdf = frames.get("obstacles") if key == "columns" else frames.get(key)
+        if key == "columns" and gdf is not None and len(gdf):
+            gdf = gdf[gdf["entity"] == "IfcColumn"]
         gdf = gdf[~gdf.geometry.is_empty] if gdf is not None and len(gdf) else None
         if gdf is None or len(gdf) == 0:
             continue
+        gdf = _display_frame(gdf, sla_basemap)
         is_element = "category" in gdf.columns
         fields = _popup_fields(gdf, key)
         folium.GeoJson(
@@ -132,6 +147,7 @@ def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
         gdf = select(gdf) if gdf is not None and len(gdf) else None
         if gdf is None or len(gdf) == 0:
             continue
+        gdf = _display_frame(gdf, sla_basemap)
         fields = _popup_fields(gdf, key)
         folium.GeoJson(
             gdf[_keep(gdf, fields)].to_json(), name=f"{prefix}{label} ({len(gdf)})", show=show,
@@ -143,9 +159,12 @@ def _add_layers(m: folium.Map, frames: dict, prefix: str = "") -> None:
 
 def build_floor_map(frames: dict | dict[str, dict], ifc_name: str, storey_name: str, run_seconds: float,
                     bounds_xy: list[float] | None, out_path: Path, title: str = "Indoor walking network (prototype)",
-                    scope_label: str = "Storey", sources: bool = False, note: str | None = None) -> Path:
+                    scope_label: str = "Storey", sources: bool = False, note: str | None = None,
+                    sla_basemap: bool = False) -> Path:
     """`frames` is one set of frames, or {source: frames} when `sources` is True (one layer group per source)."""
-    m = folium.Map(location=[0, 0], zoom_start=2, crs="Simple", tiles=None, control_scale=False, prefer_canvas=True)
+    m = folium.Map(location=[1.3, 103.8] if sla_basemap else [0, 0],
+                   zoom_start=11 if sla_basemap else 2, crs="EPSG3857" if sla_basemap else "Simple",
+                   tiles=None, control_scale=sla_basemap, prefer_canvas=True)
     # This map uses GeoJSON/CircleMarker, not Bootstrap JS or AwesomeMarkers.
     m.default_js, m.default_css = [], []
     m.get_root().header.add_child(folium.Element(_offline_map_header()), name="offline_assets")
@@ -153,22 +172,55 @@ def build_floor_map(frames: dict | dict[str, dict], ifc_name: str, storey_name: 
         "<style>.leaflet-container{background:#f4f4f2}"
         ".leaflet-control-layers{font-size:11px}.leaflet-control-layers label{margin-bottom:1px}</style>"))
 
+    if sla_basemap:
+        tiles = folium.TileLayer(
+            "https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png",
+            name="SLA OneMap Grey", min_zoom=11, max_zoom=22, max_native_zoom=19,
+            attr='<img src="https://www.onemap.gov.sg/web-assets/images/logo/om_logo.png" '
+                 'style="height:20px;width:20px;"/>&nbsp;'
+                 '<a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener noreferrer">'
+                 'OneMap</a>&nbsp;&copy;&nbsp;contributors&nbsp;&#124;&nbsp;'
+                 '<a href="https://www.sla.gov.sg/" target="_blank" rel="noopener noreferrer">'
+                 'Singapore Land Authority</a>',
+        ).add_to(m)
+        m.get_root().html.add_child(_panel(
+            "top:10px;right:10px;display:none", "<span role='alert'>SLA tiles could not load. "
+            "Check internet access or the OneMap service.</span>",
+        ), name="sla_tile_error")
+        m.get_root().script.add_child(folium.Element(
+            "document.addEventListener('DOMContentLoaded', function() {"
+            f"{tiles.get_name()}.on('tileerror', function() {{"
+            "document.querySelector('[role=\"alert\"]').parentElement.style.display = 'block';"
+            "});});"
+        ))
+        note = (f"{note} " if note else "") + (
+            "Display: SVY21 / EPSG:3414 world XY transformed to WGS84, "
+            "per user-confirmed CORENET X convention (not declared in these IFC files). "
+            "SLA basemap requires internet access."
+        )
+
     for name, source_frames in (frames.items() if sources else [("", frames)]):
-        _add_layers(m, source_frames, f"{name} · " if name else "")
+        _add_layers(m, source_frames, f"{name} · " if name else "", sla_basemap)
 
     folium.LayerControl(collapsed=True).add_to(m)
     if bounds_xy:
+        if sla_basemap:
+            bounds_xy = list(Transformer.from_crs(3414, 4326, always_xy=True).transform_bounds(
+                *bounds_xy, errcheck=True,
+            ))
         minx, miny, maxx, maxy = bounds_xy
         m.fit_bounds([[miny, minx], [maxy, maxx]])
 
     root = m.get_root().html
     root.add_child(_panel(
         "top:10px;left:60px;max-width:46vw",
-        f"<b style='font-size:13px'>{html.escape(title)}</b><br>"
+        f"<details><summary><b style='font-size:13px'>{html.escape(title)}</b></summary>"
+        f"<div style='margin-top:4px'>"
         f"Source file: <code>{html.escape(ifc_name)}</code><br>"
         f"{html.escape(scope_label)}: <code>{html.escape(storey_name)}</code><br>"
         f"Run time: {run_seconds:.0f} seconds<br>"
         + (f"<i>{html.escape(note)}</i><br>" if note else "")
+        + "</div></details>"
     ))
     root.add_child(_panel("bottom:20px;right:10px;max-height:55vh;overflow:auto",
                           f"<details open><summary><b>Legend</b></summary>{_legend_html()}</details>"))

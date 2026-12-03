@@ -1,4 +1,5 @@
 import pytest
+import json
 
 import combine_config
 import main
@@ -48,8 +49,16 @@ def test_site_mode_still_requires_ifc(capsys):
     assert "the following arguments are required: --ifc" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("mode", ["site", "combine"])
-def test_site_and_combine_only_write_2d_without_no_3d_flag(mode, tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ["building", "site"])
+def test_sla_basemap_is_combined_only(mode, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main.parse_args(["--mode", mode, "--ifc", "test.ifc", "--sla-basemap"])
+    assert exc.value.code == 2
+    assert "--sla-basemap requires --mode combine" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("mode,sla", [("site", False), ("combine", False), ("combine", True)])
+def test_site_and_combine_only_write_2d_without_no_3d_flag(mode, sla, tmp_path, monkeypatch):
     site_result = {
         "extracted": {"summary": {}},
         "geom": {"frames": {}, "summary": {"bounds_xy_m": None}},
@@ -60,13 +69,16 @@ def test_site_and_combine_only_write_2d_without_no_3d_flag(mode, tmp_path, monke
     monkeypatch.setattr(combine_config, "COMBINE_BUILDINGS", [])
 
     def write_map(*args, **kwargs):
+        assert kwargs.get("sla_basemap", False) == sla
         path = args[5]
         path.write_text("<html>map</html>", encoding="utf-8")
         return path
 
     monkeypatch.setattr(main.visualisation, "build_floor_map", write_map)
     args = main.parse_args(
-        ["--mode", mode, "--output-dir", str(tmp_path)] + (["--ifc", "site.ifc"] if mode == "site" else [])
+        ["--mode", mode, "--output-dir", str(tmp_path)]
+        + (["--ifc", "site.ifc"] if mode == "site" else [])
+        + (["--sla-basemap"] if sla else [])
     )
     if mode == "site":
         main.run_site_pipeline(object(), {}, args, 0)
@@ -74,3 +86,7 @@ def test_site_and_combine_only_write_2d_without_no_3d_flag(mode, tmp_path, monke
         assert main.run_combine_pipeline(args, 0) == 0
     expected = "site_plan.html" if mode == "site" else "combined_plan.html"
     assert {p.name for p in tmp_path.iterdir()} == {expected, "summary.json"}
+    summary = json.loads((tmp_path / "summary.json").read_text())
+    assert ("display_georeferencing" in summary) == sla
+    if sla:
+        assert summary["display_georeferencing"]["source_crs"] == "EPSG:3414"

@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import json
 import re
 
 import geopandas as gpd
@@ -47,6 +48,7 @@ def test_build_floor_map_is_standalone(tmp_path, monkeypatch):
     assert "W1" in text and "FireRating=60" not in text
     assert "L.control.layers(" in text and "new L.CircleMarker(" in text
     assert "model.ifc" in text and "Level 9" in text and "Run time: 12 seconds" in text and "geographic" not in text
+    assert "<details><summary><b style='font-size:13px'>Indoor walking network (prototype)</b></summary>" in text
     assert "Processing summary" not in text
     assert "Walls (1)" in text and "Room nodes (1)" in text
     assert "naive" not in text and "opening_aware" not in text
@@ -60,15 +62,66 @@ def test_map_draws_footprint_and_drops_secondary_layers(tmp_path):
               "doors": frame(name="d", global_id="D", category="doors", entity="IfcDoor", info=""),
               # frames the map no longer draws: they must not produce layers
               "lifts": frame(name="l", global_id="L", category="lifts", entity="IfcTransportElement", info=""),
-              "obstacles": frame(name="o", global_id="O", category="obstacles", entity="IfcColumn", info=""),
+              "obstacles": gpd.GeoDataFrame([
+                  {"name": "column", "global_id": "O", "category": "obstacles", "entity": "IfcColumn",
+                   "info": "", "geometry": shapely.box(0, 0, 4, 4)},
+                  {"name": "curtain wall", "global_id": "CW", "category": "obstacles", "entity": "IfcCurtainWall",
+                   "info": "", "geometry": shapely.box(0, 0, 4, 4)},
+              ], geometry="geometry", crs=None),
               "door_cuts": frame(door_name="x", door_global_id="D", cut_kind="door_filled_opening"),
               "walkable": frame(component_id="W000", area_m2=1.0)}
     text = visualisation.build_floor_map(frames, "m.ifc", "L1", 1.0, [0, 0, 4, 4], tmp_path / "m.html").read_text(encoding="utf-8")
     assert "Building footprint (walls + floor slabs) (1)" in text and "Walls (1)" in text
+    assert "Columns (1)" in text and f'"fillColor": "{visualisation.WALL}"' in text
     assert "Doors (1)" in text and '"global_id": "D"' in text
     assert f'"fillColor": "{visualisation.DOOR}"' in text
-    for gone in ("Lift", "Columns", "Door cuts", "Walkable area", "Connector issue", "Internal wall", "External wall"):
+    for gone in ("Lift", "IfcCurtainWall", '"global_id": "CW"', "Door cuts", "Walkable area", "Connector issue",
+                 "Internal wall", "External wall"):
         assert gone not in text, gone
+
+
+def test_svy21_display_transform_keeps_analysis_geometry_unchanged():
+    frame = gpd.GeoDataFrame([{"global_id": "P1", "geometry": shapely.Point(26200, 29800)}],
+                             geometry="geometry")
+    transformed = visualisation._display_frame(frame, True)
+    assert transformed.geometry.iloc[0].x == pytest.approx(103.8171448593)
+    assert transformed.geometry.iloc[0].y == pytest.approx(1.2857750713)
+    assert transformed["global_id"].tolist() == ["P1"]
+    assert frame.crs is None and frame.geometry.iloc[0].x == 26200
+    with pytest.raises(ValueError, match="SVY21"):
+        visualisation._display_frame(frame.set_crs(epsg=4326), True)
+
+
+def test_combined_sla_map_transforms_polygons_lines_points_and_bounds(tmp_path):
+    frames = {
+        "walls": gpd.GeoDataFrame([{"category": "walls", "entity": "IfcWall", "global_id": "W1",
+                                   "geometry": shapely.box(26200, 29800, 26210, 29810)}], geometry="geometry"),
+        "net_centrelines": gpd.GeoDataFrame([{
+            "geometry": shapely.LineString([(26200, 29800), (26210, 29810)]),
+        }], geometry="geometry"),
+        "net_room_nodes": gpd.GeoDataFrame([{
+            "doors": 1, "geometry": shapely.Point(26200, 29800),
+        }], geometry="geometry"),
+    }
+    path = visualisation.build_floor_map(
+        {"144A": frames}, "test.ifc", "site + building", 1, [26200, 29800, 26210, 29810],
+        tmp_path / "sla.html", sources=True, sla_basemap=True,
+    )
+    text = path.read_text(encoding="utf-8")
+    assert "L.CRS.EPSG3857" in text and "L.CRS.Simple" not in text
+    assert "https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png" in text
+    assert "GreyLite" not in text
+    assert "Singapore Land Authority" in text and "om_logo.png" in text
+    assert "tileerror" in text and "SLA tiles could not load" in text
+    assert "not declared in these IFC files" in text
+    assert '"coordinates": [26200' not in text
+    assert text.count("103.817144859") >= 3  # polygon, line and point
+    fits = re.findall(r"\.fitBounds\(\s*(\[\[.*?\]\])", text)
+    assert fits
+    bounds = json.loads(fits[-1])
+    assert bounds[0] == pytest.approx([1.2857750713, 103.8171448593], abs=1e-6)
+    assert bounds[1][0] > bounds[0][0] and bounds[1][1] > bounds[0][1]
+    assert "144A" in text and "W1" in text
 
 
 @pytest.mark.parametrize("sources", [False, True])
